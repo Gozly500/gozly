@@ -12,7 +12,7 @@ import HoraireDispos from "@/components/horaire/HoraireDispos";
 import HorairePanneauDispos from "@/components/horaire/HorairePanneauDispos";
 import { dispoDe, periodeDeLigne } from "@/lib/disponibilites";
 import { bloc } from "@/lib/horaireJour";
-import { IconPlus as IconDupliquer, IconCrochet, IconTelecharger, IconEtoile, IconEtoilePleine, IconFlecheDroite, IconFlecheGauche, IconMegaphone } from "@/components/icons/Pictogrammes";
+import { IconPlus as IconDupliquer, IconCrochet, IconTelecharger, IconEtoile, IconEtoilePleine, IconFlecheDroite, IconFlecheGauche, IconMegaphone, IconPartager as IconExporter } from "@/components/icons/Pictogrammes";
 import { useT } from "@/components/LangProvider";
 import { loc } from "@/lib/i18n/locale";
 
@@ -631,7 +631,7 @@ export default function HoraireSection({ entrepriseId }) {
           <IconTelecharger className="gozly-icon" />{" "}{t("Importer une semaine")}
         </button>
         <button type="button" className="admin-icon-btn" onClick={exporterPdf} disabled={exportEnCours || loading || quarts.length === 0}>
-          <IconTelecharger className="gozly-icon" />{" "}{exportEnCours ? t("PDF...") : t("Exporter en PDF")}
+          <IconExporter className="gozly-icon" />{" "}{exportEnCours ? t("PDF...") : t("Exporter en PDF")}
         </button>
         <button
           className="submit-btn"
