@@ -42,6 +42,8 @@ export default function HoraireSection({ entrepriseId }) {
   const [jourOuvert, setJourOuvert] = useState(null); // date ISO de la journée affichée en blocs (null = semaine)
   const [confirmation, setConfirmation] = useState(null); // { titre, bouton, action }
   const [copie, setCopie] = useState(null); // quart à dupliquer : { employeId, heureDebut, heureFin }
+  const [entrepriseNom, setEntrepriseNom] = useState("");
+  const [exportEnCours, setExportEnCours] = useState(false);
 
   // Échap termine la duplication ; changer de succursale aussi.
   useEffect(() => {
@@ -125,10 +127,11 @@ export default function HoraireSection({ entrepriseId }) {
   useEffect(() => {
     supabase
       .from("entreprises")
-      .select("premier_jour_semaine")
+      .select("nom, premier_jour_semaine")
       .eq("id", entrepriseId)
       .maybeSingle()
       .then(({ data }) => {
+        setEntrepriseNom(data?.nom || "");
         const dimanche = data?.premier_jour_semaine === "dimanche";
         setWeekStart((w) => getDebutSemaine(addDays(w, 3), dimanche));
       });
@@ -545,6 +548,40 @@ export default function HoraireSection({ entrepriseId }) {
     { day: "numeric", month: "long", year: "numeric" }
   )}`;
 
+  // PDF à imprimer : la semaine et la succursale affichées, une ligne par personne qui a au moins un quart.
+  async function exporterPdf() {
+    setExportEnCours(true);
+    try {
+      const jours = weekDays.map(toISODate);
+      const ids = [...new Set(quarts.map((q) => q.employe_id))].sort((a, b) => employeNom(a).localeCompare(employeNom(b), "fr", { sensitivity: "base" }));
+      const lignes = ids.map((id) => {
+        const siens = quarts.filter((q) => q.employe_id === id);
+        const heures = siens.reduce((s, q) => s + bloc(q).a - bloc(q).de, 0) / 60;
+        return {
+          nom: employeNom(id),
+          parJour: jours.map((iso) =>
+            siens
+              .filter((q) => q.date === iso)
+              .map((q) => [`${q.heure_debut.slice(0, 5)} - ${q.heure_fin.slice(0, 5)}${q.publie ? "" : " *"}`, q.poste].filter(Boolean).join("\n")),
+          ),
+          total: `${heures.toLocaleString("fr-CA", { maximumFractionDigits: 2 })} h`,
+        };
+      });
+      const { telechargerPdfHoraire } = await import("@/lib/exportPdf");
+      await telechargerPdfHoraire({
+        entrepriseNom,
+        succursaleNom: emplacements.find((e) => e.id === emplacementId)?.nom || "",
+        semaineLabel: weekLabel,
+        dateIso: jours[0],
+        jours: weekDays.map((d) => `${t(JOURS[(d.getDay() + 6) % 7])} ${d.getDate()}`),
+        lignes,
+        aBrouillons: quarts.some((q) => !q.publie),
+      });
+    } finally {
+      setExportEnCours(false);
+    }
+  }
+
   return (
     <div>
       <EmplacementSelect emplacements={emplacements} value={emplacementId} onChange={setEmplacementId} />
@@ -592,6 +629,9 @@ export default function HoraireSection({ entrepriseId }) {
         )}
         <button className="admin-icon-btn" style={dispos ? undefined : { marginLeft: "auto" }} onClick={openImportModal}>
           <IconTelecharger className="gozly-icon" />{" "}{t("Importer une semaine")}
+        </button>
+        <button type="button" className="admin-icon-btn" onClick={exporterPdf} disabled={exportEnCours || loading || quarts.length === 0}>
+          <IconTelecharger className="gozly-icon" />{" "}{exportEnCours ? t("PDF...") : t("Exporter en PDF")}
         </button>
         <button
           className="submit-btn"
