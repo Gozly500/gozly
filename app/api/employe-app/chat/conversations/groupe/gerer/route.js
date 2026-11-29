@@ -110,8 +110,8 @@ export async function POST(request) {
     const { data: nouveaux } = await service.from("employes").select("id, nom").eq("entreprise_id", employe.entreprise_id).in("id", ids);
     if ((nouveaux || []).length !== ids.length) return NextResponse.json({ error: "Collègue introuvable." }, { status: 404 });
 
-    const { bloques } = await chargerRestrictions(service, employe.id);
-    if (ids.some((id) => bloques.has(id)) || (await auMoinsUnePaireBloquee(service, [...membres.map((p) => p.employe_id).filter(Boolean), ...ids]))) {
+    const { bloquesPatron } = await chargerRestrictions(service, employe.id);
+    if (ids.some((id) => bloquesPatron.has(id)) || (await auMoinsUnePaireBloquee(service, [...membres.map((p) => p.employe_id).filter(Boolean), ...ids]))) {
       return NextResponse.json({ error: "Tu ne peux pas ajouter ces personnes à ce groupe." }, { status: 403 });
     }
 
