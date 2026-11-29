@@ -3619,6 +3619,7 @@ button.cg-x{width:30px;height:30px;padding:0;flex-shrink:0;display:flex;align-it
 .sg-duo.ouvert .sg-panneau{width:min(600px,calc(50vw - 40px));opacity:1;margin-left:20px;}
 .sg-interne{width:min(600px,calc(50vw - 40px));box-sizing:border-box;padding:16px;background:var(--pop);backdrop-filter:blur(20px);border:1px solid rgba(var(--w),0.16);border-radius:24px;box-shadow:0 30px 60px -15px rgba(0,0,0,0.5);}
 .sg-champ{cursor:pointer;caret-color:transparent;}
+.sg-champ.physique{caret-color:auto;}
 .sg-champ.actif{border-color:var(--violet);box-shadow:0 0 0 3px rgba(138,86,254,0.35);}
 .sg-miroir{background:rgba(var(--w),0.08);border:1px solid rgba(var(--w),0.14);border-radius:14px;padding:8px 14px 10px;margin-bottom:12px;min-height:58px;}
 .sg-miroir-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);font-weight:700;}
