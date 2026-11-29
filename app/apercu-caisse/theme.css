@@ -1,0 +1,94 @@
+/* Les couleurs de la caisse. Sombre par défaut (l'écran client reste sombre) ; « clair » se choisit dans Personnalisation. */
+:root{
+  --cs-w:255,255,255;
+  --cs-fond:#0b0b0d;
+  --cs-panneau:#16161b;
+  --cs-fenetre:#1b1b22;
+  --cs-menu:#26262f;
+  --cs-ligne:#22222a;
+  --cs-repere:#3a3a45;
+  --cs-champ:rgba(0,0,0,.35);
+  --cs-vert:#4fd8a0;
+  --cs-rouge:#ff8597;
+  /* La couleur de surbrillance « Gozly » ; les autres sont au bas du fichier. */
+  --cs-accent-rgb:122,63,224;
+  --cs-lueur:#26145c;
+  --cs-lueur-pale:#d8caff;
+}
+
+.cs-page{transition:background-color .35s ease,color .35s ease;}
+
+.cs-page.clair,.cs-client.clair{
+  /* --w, --fg et --text servent aussi au clavier Gozly. */
+  --w:0,0,0;
+  --fg:#111118;
+  --text:#1d1d27;
+  --text-dim:#5c5c70;
+  --cs-w:25,25,60;
+  --cs-fond:#eceef3;
+  --cs-panneau:#ffffff;
+  --cs-fenetre:#ffffff;
+  --cs-menu:#ffffff;
+  --cs-ligne:#f1f2f7;
+  --cs-repere:#c9cbd8;
+  --cs-champ:rgba(25,25,60,.07);
+  --cs-vert:#0f8a5c;
+  --cs-rouge:#c2334c;
+}
+
+/* Verre mat des boutons secondaires : des blancs doux sur fond clair. */
+.cs-page.cs-page.clair :is(.cs-secondaire, .cs-rond:not(.actif), .cs-pave button, .cs-categories button:not(.actif), .cs-rapides button,
+  .cs-choix button:not(.actif), .cs-pagination button:not(.actif), .cs-calc button:not(.egal):not(.op), .cs-fp-quantite button,
+  .cs-option-duo .cs-option, .cs-fermee button){
+  background:linear-gradient(180deg,#ffffff 0%,#eef0f6 100%);
+  box-shadow:inset 0 0 0 1px rgba(20,20,40,.12), inset 0 -5px 8px rgba(20,20,60,.05), 0 4px 10px -6px rgba(20,20,40,.28);
+}
+.cs-page.clair .cs-calc button.op:not(.actif){color:var(--purple);}
+
+/* Cases de produits : fond teinté pâle, prix dans une teinte assez foncée pour se lire. */
+.cs-page.clair .cs-produit{background:color-mix(in srgb,var(--c) 17%,#fff);box-shadow:0 4px 12px -8px rgba(20,20,40,.35);}
+.cs-page.clair .cs-produit.categorie{background:color-mix(in srgb,var(--c) 34%,#fff);}
+.cs-page.clair .cs-produit.actif{box-shadow:inset 0 0 0 3px var(--c);}
+.cs-page.clair .cs-produit strong{color:color-mix(in srgb,var(--c) 48%,#000);}
+.cs-page.clair .cs-fp-variantes button.choisie{background:color-mix(in srgb,var(--c) 22%,#fff);}
+.cs-page.clair .cs-fp-photo{background:color-mix(in srgb,var(--c) 24%,#fff);}
+.cs-page.clair .cs-mini.pleine{background:color-mix(in srgb,var(--c) 22%,#fff);}
+
+/* Ce qui flotte garde une ombre légère. */
+.cs-page.clair :is(.cs-fenetre, .cs-menu, .cs-fp-menu, .cs-selecteur-boite){box-shadow:0 18px 44px rgba(20,20,50,.22);}
+.cs-page.clair .cs-voile{background:rgba(25,25,50,.32);}
+.cs-page.clair .cs-chiffres .principal span,.cs-page.clair .cs-chiffres .principal strong{color:#fff;}
+.cs-page.clair .cs-maquette{border-color:#c9cbd8;}
+/* Un logo blanc reste visible dans les réglages. */
+.cs-page.clair .cs-logo img{padding:4px 6px;box-sizing:content-box;border-radius:10px;background:#26262f;}
+
+/* Écran client en clair. */
+.cs-client.clair{background:var(--cs-fond);color:var(--text);}
+.cs-client.clair h1,.cs-client.clair h2{color:var(--fg);}
+.cs-client.clair p,.cs-client.clair.centre > span,.cs-client.clair .cs-client-ligne small{color:var(--text-dim);}
+.cs-client.clair .cs-client-ligne small.vert,.cs-client.clair .vert{color:var(--cs-vert);}
+.cs-client.clair.centre{background:radial-gradient(circle at 50% 40%,var(--cs-lueur-pale),var(--cs-fond) 70%);}
+.cs-client.clair.centre.paiement{background:var(--cs-fond);}
+.cs-client.clair.paiement::before{background:radial-gradient(circle at 50% 40%,var(--cs-lueur-pale),var(--cs-fond) 70%);}
+.cs-client.clair .cs-client-geant{color:var(--fg);}
+.cs-client.clair .cs-client-paiement div{background:#fff;box-shadow:0 10px 26px -16px rgba(20,20,50,.4);}
+.cs-client.clair .cs-client-paiement div.vert{background:#d9f3e7;}
+.cs-client.clair.panier aside div:not(.total):not(.vert){color:var(--text-dim);}
+.cs-client.clair .cs-client-ligne{box-shadow:0 8px 20px -14px rgba(20,20,50,.35);}
+/* Un logo blanc reste visible : il est posé sur une carte violet foncé. */
+.cs-client.clair .cs-client-logo{box-sizing:content-box;max-width:70vw;padding:28px 36px;border-radius:32px;background:var(--cs-lueur);box-shadow:0 20px 44px -18px rgba(38,20,92,.6);}
+
+/* Couleurs de surbrillance (Paramètres > Personnalisation). Les fonds et le mode sombre ou clair ne changent pas. */
+.cs-page.accent-bleu,.cs-client.accent-bleu{--violet:#2f6fe4;--purple:#2255c4;--cs-accent-rgb:47,111,228;--cs-lueur:#0f2a63;--cs-lueur-pale:#c9dcff;--btn-1:#86b4ff;--btn-2:#4a86f0;--btn-3:#2f66d6;--btn-ombre:rgba(47,102,214,.55);--btn-fonce:rgba(10,35,110,.28);}
+.cs-page.accent-vert,.cs-client.accent-vert{--violet:#1f9d68;--purple:#167a50;--cs-accent-rgb:31,157,104;--cs-lueur:#08402a;--cs-lueur-pale:#c5efd9;--btn-1:#5fe0a4;--btn-2:#2fbf82;--btn-3:#15996a;--btn-ombre:rgba(34,181,115,.5);--btn-fonce:rgba(0,70,45,.28);}
+.cs-page.accent-orange,.cs-client.accent-orange{--violet:#e8742f;--purple:#c75a1c;--cs-accent-rgb:232,116,47;--cs-lueur:#592808;--cs-lueur-pale:#ffd9bf;--btn-1:#ffb98a;--btn-2:#f2925a;--btn-3:#d4633d;--btn-ombre:rgba(242,146,90,.5);--btn-fonce:rgba(120,40,10,.28);}
+.cs-page.accent-rouge,.cs-client.accent-rouge{--violet:#d93a45;--purple:#b52531;--cs-accent-rgb:217,58,69;--cs-lueur:#520d14;--cs-lueur-pale:#ffcdd1;--btn-1:#ff8d93;--btn-2:#e8525c;--btn-3:#c22f3b;--btn-ombre:rgba(217,58,69,.5);--btn-fonce:rgba(100,5,15,.28);}
+.cs-page.accent-rose,.cs-client.accent-rose{--violet:#db4c8c;--purple:#b93170;--cs-accent-rgb:219,76,140;--cs-lueur:#521238;--cs-lueur-pale:#ffd0e4;--btn-1:#ff9cc4;--btn-2:#f0629f;--btn-3:#c93d80;--btn-ombre:rgba(255,92,157,.5);--btn-fonce:rgba(110,10,60,.28);}
+
+/* Les pastilles du réglage. */
+.cs-couleurs{display:flex;flex-wrap:wrap;gap:14px;}
+.cs-page .cs-couleurs button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:62px;font-size:.8rem;font-weight:600;color:var(--text-dim);}
+.cs-couleurs i{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--p);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -6px 10px rgba(0,0,0,.18);color:#fff;transition:box-shadow .2s,transform .3s cubic-bezier(.2,.9,.25,1.6);}
+.cs-page .cs-couleurs button.actif{color:var(--fg);}
+.cs-couleurs button.actif i{transform:scale(1.1);box-shadow:0 0 0 3px var(--cs-panneau),0 0 0 6px var(--p);}
+.cs-page .cs-couleurs .gozly-icon{width:20px;height:20px;}

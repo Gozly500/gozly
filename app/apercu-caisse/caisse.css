@@ -1,0 +1,575 @@
+.cs-page{position:fixed;inset:0;display:grid;grid-template-columns:92px minmax(0,1fr) clamp(320px,32vw,460px);grid-template-rows:minmax(0,1fr);background:var(--cs-fond);color:var(--text);font-family:Inter,sans-serif;user-select:none;}
+.cs-page button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;margin:0;touch-action:manipulation;}
+.cs-page button:disabled{opacity:.4;cursor:default;}
+.cs-page button:active:not(:disabled){transform:scale(.97);}
+.cs-page h2,.cs-page h3{margin:0;font-family:Fredoka,sans-serif;font-weight:600;color:var(--fg);}
+.cs-page .gozly-icon{width:20px;height:20px;flex:none;}
+
+.cs-nav{display:flex;flex-direction:column;gap:8px;padding:16px 8px;min-height:0;background:var(--cs-panneau);border-right:1px solid rgba(var(--cs-w),.08);}
+.cs-page .cs-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:70px;border-radius:16px;font-size:.75rem;font-weight:600;color:var(--text-dim);}
+.cs-page .cs-nav button.actif{background:var(--violet);color:#fff;}
+.cs-page .cs-nav button.bas{margin-top:auto;}
+.cs-page .cs-nav .gozly-icon{width:24px;height:24px;}
+.cs-parametres{grid-column:2 / -1;display:flex;flex-direction:column;gap:14px;min-height:0;padding:20px 24px;overflow-y:auto;animation:cs-monte .3s ease-out;}
+.cs-page .cs-parametres h1{margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:1.7rem;color:var(--fg);}
+.cs-parametres-tete{position:relative;z-index:12;display:flex;align-items:center;flex-wrap:wrap;gap:18px;flex:none;}
+.cs-selecteur{position:relative;width:230px;height:48px;}
+.cs-selecteur-boite{position:absolute;top:0;left:0;right:0;z-index:10;padding:4px;border-radius:16px;background:var(--cs-menu);border:1px solid rgba(var(--cs-w),.12);touch-action:none;transition:box-shadow .3s,transform .3s cubic-bezier(.2,.9,.25,1.5);}
+.cs-selecteur.ouvert .cs-selecteur-boite{box-shadow:0 20px 50px rgba(0,0,0,.6);}
+.cs-page .cs-selecteur button{display:flex;align-items:center;width:100%;height:42px;padding:0 14px;border-radius:12px;font-weight:600;text-align:left;}
+.cs-page .cs-selecteur .cs-selecteur-tete{height:38px;justify-content:space-between;color:#fff;}
+.cs-selecteur button{position:relative;}
+.cs-bulle{position:absolute;top:0;left:4px;right:4px;border-radius:12px;background:var(--violet);transition:transform .28s cubic-bezier(.2,.9,.25,1.3),height .2s;}
+.cs-selecteur-tete span{animation:cs-monte .25s ease-out;}
+.cs-selecteur .cs-depli{margin-top:0;}
+.cs-page .cs-selecteur .cs-depli.ouvert button{animation:cs-monte .28s ease-out backwards;animation-delay:calc(var(--n) * 45ms);}
+.cs-selecteur .cs-depli.ouvert > div{padding-top:4px;}
+.cs-page .cs-selecteur button.survol{background:none;color:#fff;transform:scale(1.04);}
+.cs-page .cs-selecteur button:hover{background:none;}
+
+/* L'accueil en miniature. */
+.cs-maquette{display:grid;grid-template-columns:34px minmax(0,1fr) 27%;width:min(620px,100%);aspect-ratio:16/10;flex:none;overflow:hidden;border-radius:18px;background:var(--cs-fond);border:6px solid var(--cs-menu);box-shadow:0 18px 44px rgba(0,0,0,.5);}
+.cs-maquette-nav{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;background:var(--cs-panneau);}
+.cs-maquette-nav i{width:18px;height:18px;border-radius:6px;background:var(--cs-repere);}
+.cs-maquette-nav i:first-child{background:var(--violet);}
+.cs-maquette-nav i:last-child{margin-top:auto;}
+.cs-maquette-centre{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0;padding:9px;}
+.cs-maquette-recherche{height:18px;flex:none;border-radius:6px;background:var(--cs-ligne);}
+.cs-maquette-grille{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;min-height:0;animation:cs-monte .25s ease-out;}
+.cs-page .cs-mini{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;padding:4px 6px 4px 9px;border-radius:9px;border:2px dashed rgba(var(--cs-w),.18);color:var(--text-dim);touch-action:none;-webkit-touch-callout:none;}
+.cs-page .cs-mini.pleine{position:relative;border:0;color:var(--fg);background:color-mix(in srgb,var(--c) 20%,var(--cs-panneau));}
+.cs-page .cs-mini.pleine.categorie{background:color-mix(in srgb,var(--c) 34%,var(--cs-panneau));}
+.cs-mini.pleine::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--c);}
+.cs-mini span{font-size:.72rem;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden;}
+.cs-page .cs-mini.prise{opacity:.3;}
+.cs-page .cs-mini.cible{transform:scale(1.07);box-shadow:inset 0 0 0 2px var(--violet);}
+.cs-page .cs-mini.portee{position:fixed;z-index:40;width:112px;height:64px;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.6);transform:translate(-50%,-50%) scale(1.1);animation:cs-souleve .22s cubic-bezier(.2,.9,.25,1.6);}
+@keyframes cs-souleve{from{transform:translate(-50%,-50%) scale(.85);}}
+.cs-maquette .cs-pagination{gap:6px;}
+.cs-page .cs-maquette .cs-pagination button{width:30px;height:24px;font-size:.75rem;}
+.cs-page .cs-maquette .cs-pagination button.actif{width:46px;}
+.cs-maquette-panier{display:flex;flex-direction:column;gap:7px;padding:10px 8px;background:var(--cs-panneau);}
+.cs-maquette-panier i{height:16px;border-radius:5px;background:var(--cs-ligne);}
+.cs-maquette-panier b{height:24px;margin-top:auto;border-radius:7px;background:#1fa971;}
+.cs-editeur{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;width:min(760px,100%);animation:cs-monte .3s ease-out;}
+.cs-editeur .cs-neuf{flex:1;padding:0;}
+
+/* Onglets qui coulissent. */
+.cs-onglets{position:relative;display:flex;flex:none;padding:4px;margin-bottom:12px;border-radius:14px;background:rgba(var(--cs-w),.07);}
+.cs-onglets::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--nb));border-radius:11px;background:var(--violet);transform:translateX(calc(var(--i) * 100%));transition:transform .35s cubic-bezier(.2,.9,.25,1.25);}
+.cs-onglets button{position:relative;flex:1;height:44px;font-weight:600;}
+.cs-page .cs-onglets button.actif{color:#fff;}
+
+/* L'accueil : des pages de 9 cases. */
+.cs-pages{flex:1;min-height:0;overflow:hidden;touch-action:pan-y;margin:-6px -16px;}
+.cs-pages-rail{display:flex;height:100%;transition:transform .4s cubic-bezier(.2,.9,.25,1.08);}
+.cs-pages-rail.glisse{transition:none;}
+.cs-neuf{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;box-sizing:border-box;padding:16px;min-height:0;}
+.cs-grille{margin:-10px -14px;padding:10px 14px;}
+.cs-editeur .cs-neuf,.cs-editeur{overflow:visible;}
+.cs-neuf .cs-produit{min-height:0;overflow:hidden;animation:cs-monte .35s ease-out backwards;animation-delay:calc(var(--n) * 25ms);}
+.cs-page .cs-neuf .cs-produit span{font-size:1.15rem;}
+.cs-page .cs-produit.categorie{justify-content:center;gap:6px;background:color-mix(in srgb,var(--c) 30%,var(--cs-panneau));}
+.cs-page .cs-produit.actif{box-shadow:inset 0 0 0 3px var(--c);}
+.cs-case-vide{border-radius:16px;}
+.cs-page .cs-case-vide.ajouter{display:flex;align-items:center;justify-content:center;border:2px dashed rgba(var(--cs-w),.2);color:var(--text-dim);}
+.cs-pagination{display:flex;justify-content:center;gap:10px;flex:none;}
+.cs-page .cs-pagination button{width:44px;height:36px;border-radius:999px;background:rgba(var(--cs-w),.08);font-weight:700;transition:width .3s cubic-bezier(.2,.9,.25,1.4),background-color .2s;}
+.cs-page .cs-pagination button.actif{width:72px;background:var(--violet);color:#fff;}
+.cs-categorie-ouverte{display:flex;flex-direction:column;gap:10px;min-height:0;animation:cs-pop .3s cubic-bezier(.2,.9,.25,1.15);}
+.cs-categorie-ouverte .cs-retour{align-self:flex-start;}
+
+/* Choix du contenu d'une case. */
+.cs-choix-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:92px;gap:10px;max-height:48vh;overflow-y:auto;animation:cs-monte .25s ease-out;}
+.cs-choix-liste .cs-rabais-ajouter{height:auto;}
+.cs-page .cs-secondaire.retirer{margin-top:12px;color:var(--cs-rouge);}
+
+/* Appareils. */
+.cs-appareils{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.cs-page .cs-appareils h2{font-size:1.1rem;}
+.cs-page .cs-appareil{display:flex;align-items:center;gap:14px;flex:none;height:62px;padding:0 18px;border-radius:14px;border:2px solid transparent;background:rgba(var(--cs-w),.07);text-align:left;font-weight:600;transition:border-color .2s,background-color .2s;}
+.cs-page .cs-appareil.choisi{border-color:var(--violet);background:rgba(var(--cs-accent-rgb),.22);}
+.cs-appareil span{flex:1;}
+.cs-page .cs-coche{color:var(--cs-vert);animation:cs-bond .35s ease-out;}
+
+/* Rapport. */
+.cs-rapport{grid-column:2 / -1;display:flex;flex-direction:column;gap:14px;min-height:0;padding:20px 24px;overflow-y:auto;animation:cs-monte .3s ease-out;}
+.cs-page .cs-rapport h1{margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:1.7rem;color:var(--fg);}
+.cs-page .cs-rapport h2{font-size:1.1rem;margin-bottom:10px;}
+.cs-rapport-tete{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.cs-jour{display:flex;align-items:center;gap:12px;}
+.cs-jour strong{min-width:170px;text-align:center;text-transform:capitalize;animation:cs-monte .25s ease-out;}
+.cs-rapport-corps{display:flex;flex-direction:column;gap:14px;animation:cs-monte .3s ease-out;}
+.cs-chiffres{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:12px;}
+.cs-chiffres > div{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;background:var(--cs-panneau);animation:cs-monte .35s ease-out backwards;}
+.cs-chiffres > div:nth-child(2){animation-delay:.05s;}
+.cs-chiffres > div:nth-child(3){animation-delay:.1s;}
+.cs-chiffres > div:nth-child(4){animation-delay:.15s;}
+.cs-chiffres > .principal{background:linear-gradient(135deg,var(--violet),var(--purple));color:#fff;}
+.cs-chiffres span{font-size:.85rem;color:var(--text-dim);}
+.cs-chiffres .principal span{color:#fff;}
+.cs-chiffres strong{font-size:1.7rem;color:var(--fg);}
+.cs-chiffres .principal strong{color:#fff;font-size:2.2rem;}
+.cs-colonnes{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;}
+.cs-colonnes > div{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.cs-carte{padding:16px;border-radius:18px;background:var(--cs-panneau);}
+.cs-carte hr,.cs-detail hr{border:0;border-top:1px solid rgba(var(--cs-w),.12);margin:8px 0;}
+.cs-total.fort{color:var(--fg);font-weight:700;}
+.cs-aucun{padding:20px 0;text-align:center;color:var(--text-dim);}
+.cs-page .cs-transaction{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:rgba(var(--cs-w),.05);text-align:left;font-weight:600;}
+.cs-transaction small{display:block;color:var(--text-dim);font-weight:400;}
+.cs-transaction.annulee strong{text-decoration:line-through;color:var(--text-dim);}
+.cs-transaction.annulee small{color:var(--cs-rouge);}
+.cs-page .cs-tiroir{display:flex;justify-content:space-between;align-items:center;width:100%;height:50px;padding:0 14px;margin:6px 0;border-radius:12px;background:rgba(var(--cs-w),.07);border:2px solid rgba(var(--cs-w),.12);font-weight:600;}
+.cs-ecart{display:flex;justify-content:space-between;padding:12px 14px;margin-top:6px;border-radius:12px;font-weight:700;animation:cs-bond .35s ease-out;}
+.cs-ecart.bon{background:rgba(31,169,113,.22);color:var(--cs-vert);}
+.cs-ecart.mauvais{background:rgba(214,69,93,.22);color:var(--cs-rouge);}
+.cs-detail{max-height:42vh;overflow-y:auto;margin-bottom:10px;}
+.cs-detail p{margin:0 0 8px;color:var(--text-dim);}
+.cs-detail .cs-total.grand{font-size:1.3rem;}
+.cs-annulee{margin-top:10px;text-align:center;color:var(--cs-rouge);font-weight:700;}
+.cs-page .cs-gros.rouge{width:100%;background:#d6455d;}
+@media (max-width:900px){.cs-colonnes{grid-template-columns:minmax(0,1fr);}.cs-chiffres{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Une rangée de texte qu'on peut toucher pour la changer. */
+.cs-page button.cs-total.cs-touchable{width:100%;height:44px;align-items:center;font:inherit;color:var(--text-dim);}
+.cs-page button.cs-total.cs-touchable:active{color:var(--fg);}
+.cs-outils{display:flex;gap:10px;}
+.cs-page .cs-secondaire.icone{width:52px;padding:0;}
+.cs-appareil strong{font-size:1.25rem;}
+
+/* Calculatrice. */
+.cs-calc-ecran{align-items:flex-end;}
+.cs-page .cs-calc-ecran span{min-height:1.4em;font-size:1rem;color:var(--text-dim);}
+.cs-calc-ecran{justify-content:center;height:112px;box-sizing:border-box;}
+.cs-page .cs-calc-ecran strong,.cs-page .cs-calc-ecran span{max-width:100%;overflow:hidden;white-space:nowrap;line-height:1.35;animation:none;}
+.cs-page .cs-calc-ecran strong{font-size:2rem;}
+.cs-page .cs-calc-ecran.fini strong{font-size:1.1rem;font-weight:500;color:var(--text-dim);transition:font-size .4s cubic-bezier(.2,.9,.25,1.1),color .3s;}
+.cs-page .cs-calc-ecran.fini span{font-size:2.6rem;font-weight:700;color:var(--fg);transition:font-size .4s cubic-bezier(.2,.9,.25,1.3),color .3s;}
+.cs-calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.cs-page .cs-calc button{display:flex;align-items:center;justify-content:center;height:clamp(44px,8vh,62px);border-radius:14px;background:rgba(var(--cs-w),.08);font-size:1.4rem;font-weight:600;}
+.cs-page .cs-calc button.op{background:rgba(var(--cs-accent-rgb),.28);}
+.cs-page .cs-calc button.op.actif{background:var(--violet);color:#fff;}
+.cs-page .cs-calc button.egal{background:#1fa971;color:#fff;}
+
+/* NIP et gestion. */
+.cs-nip{display:flex;justify-content:center;gap:18px;padding:14px 0 6px;}
+.cs-nip i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(var(--cs-w),.35);box-sizing:border-box;transition:background-color .15s,border-color .15s,transform .25s cubic-bezier(.2,.9,.25,2);}
+.cs-nip i.plein{background:var(--violet);border-color:var(--violet);transform:scale(1.2);}
+.cs-nip.faux i{border-color:#d6455d;}
+.cs-nip-message{height:24px;margin-bottom:8px;text-align:center;color:var(--cs-rouge);font-weight:600;}
+.cs-interrupteur{position:relative;width:56px;height:32px;border-radius:999px;background:rgba(var(--cs-w),.2);flex:none;transition:background-color .25s;}
+.cs-interrupteur::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .35s cubic-bezier(.2,.9,.25,1.5);}
+.cs-interrupteur.actif{background:var(--violet);}
+.cs-interrupteur.actif::after{transform:translateX(24px);}
+
+/* Fermeture de la caisse. */
+.cs-page .cs-fermer-caisse{height:58px;border-radius:16px;background:#d6455d;color:#fff;font-size:1.1rem;font-weight:700;}
+.cs-fermee{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:10px 16px;border-radius:14px;background:rgba(214,69,93,.2);color:var(--cs-rouge);font-weight:700;animation:cs-monte .3s ease-out;}
+.cs-page .cs-fermee button{height:38px;padding:0 16px;border-radius:10px;background:rgba(var(--cs-w),.1);color:var(--fg);font-weight:600;}
+.cs-page .cs-gros.fermee{background:#5a2a34;}
+.cs-page button.cs-total.cs-touchable:disabled,.cs-page .cs-tiroir:disabled{opacity:1;cursor:default;}
+
+/* Le reçu (aperçu à l'écran et ruban imprimé) et ses réglages. */
+.cs-ticket{box-sizing:border-box;background:#fff;color:#000;font-size:12px;line-height:1.45;}
+.cs-page .cs-ticket h3{margin:0;color:#000;font-size:16px;}
+.cs-ticket header,.cs-ticket footer{text-align:center;}
+.cs-ticket p{margin:0;}
+.cs-ticket hr{border:0;border-top:1px dashed #777;margin:6px 0;}
+.cs-ticket div{display:flex;justify-content:space-between;gap:8px;}
+.cs-ticket .gras{font-weight:700;font-size:14px;}
+.cs-ticket footer{margin-top:10px;}
+.cs-reglage-recu{flex-direction:row;align-items:flex-start;width:min(900px,100%);}
+.cs-reglage-recu .cs-appareils{flex:1;min-width:0;}
+.cs-reglage-recu .cs-ticket{width:290px;flex:none;padding:18px;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:cs-monte .35s ease-out;}
+.cs-page .cs-appareil.texte{height:auto;min-height:56px;padding:8px 16px;}
+.cs-appareil.texte span{overflow-wrap:anywhere;}
+.cs-appareil small{display:block;color:var(--text-dim);font-weight:400;font-size:.75rem;}
+@media (max-width:900px){.cs-reglage-recu{flex-direction:column;align-items:stretch;}.cs-reglage-recu .cs-ticket{align-self:center;}}
+
+/* Page d'un produit : elle couvre la zone des produits, le panier reste visible. */
+.cs-fiche-produit{grid-column:2;grid-row:1;position:relative;z-index:15;display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0;padding:22px;overflow-y:auto;background:var(--cs-panneau);will-change:clip-path;}
+.cs-fp-haut{position:relative;z-index:3;display:flex;align-items:flex-start;gap:22px;}
+.cs-fp-photo{width:clamp(130px,26%,210px);aspect-ratio:1;flex:none;display:flex;align-items:center;justify-content:center;border-radius:20px;background:color-mix(in srgb,var(--c) 26%,var(--cs-panneau));}
+.cs-page .cs-fp-photo .gozly-icon{width:56px;height:56px;color:var(--c);}
+.cs-fp-infos{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
+.cs-page .cs-fp-infos h2{font-size:1.8rem;line-height:1.2;}
+.cs-fp-infos p{margin:0;color:var(--text-dim);font-weight:600;}
+.cs-page .cs-fp-prix{height:38px;padding:0 12px;margin-left:-12px;border-radius:10px;border:2px solid transparent;font-weight:700;font-size:1.05rem;}
+.cs-page .cs-fp-prix.actif{border-color:var(--violet);}
+.cs-page .cs-fiche-produit h3{font-size:.95rem;color:var(--text-dim);}
+.cs-fp-rabais{position:relative;width:min(300px,100%);}
+.cs-page .cs-fp-case{display:flex;align-items:center;justify-content:space-between;width:100%;height:56px;padding:0 16px;border-radius:14px;background:rgba(var(--cs-w),.08);border:2px solid transparent;font-weight:600;}
+.cs-page .cs-fp-case.actif{border-color:var(--violet);}
+.cs-fp-deroulant{position:absolute;z-index:5;top:62px;left:0;display:flex;align-items:flex-start;gap:10px;}
+.cs-fp-menu{width:min(300px,80vw);flex:none;max-height:min(360px,50vh);overflow-y:auto;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--cs-menu);border:1px solid rgba(var(--cs-w),.14);box-shadow:0 20px 50px rgba(0,0,0,.6);transform-origin:top center;animation:cs-deploie .3s cubic-bezier(.2,.9,.25,1.2);}
+/* Le pavé du rabais personnalisé : juste à côté de la liste. */
+.cs-fp-menu.cs-fp-pave-cote{display:flex;flex-direction:column;gap:8px;width:244px;max-height:none;transform-origin:left top;animation-name:cs-glisse-droite;}
+.cs-page .cs-fp-pave-cote .cs-pave button{height:clamp(40px,6vh,54px);}
+.cs-fp-fermer{flex:none;}
+.cs-fp-bas{flex:1;display:flex;align-items:stretch;gap:20px;min-height:0;}
+.cs-fp-gauche{width:42%;max-width:340px;flex:none;display:flex;flex-direction:column;min-height:0;}
+.cs-fp-pave{display:flex;flex-direction:column;gap:8px;animation:cs-monte .25s ease-out;}
+.cs-page .cs-fp-pave .cs-pave button{height:clamp(38px,5.8vh,56px);}
+.cs-fp-variantes{flex:1 1 0;display:flex;flex-direction:column;gap:8px;min-height:0;}
+.cs-fp-variantes > div{position:relative;flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 0;scrollbar-width:none;}
+.cs-page .cs-fp-variantes button{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;height:64px;padding:0 16px;border-radius:14px;background:rgba(var(--cs-w),.08);border:2px solid transparent;font-weight:600;transition:transform .08s linear,opacity .08s linear,background-color .2s;animation:cs-apparait .35s ease-out backwards;animation-delay:calc(.25s + var(--n) * 45ms);}
+.cs-page .cs-fp-variantes button.choisie{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--cs-panneau));}
+.cs-fp-droite{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;min-width:0;}
+.cs-fp-total{display:flex;flex-direction:column;align-items:flex-end;}
+.cs-fp-total s{color:var(--text-dim);}
+.cs-fp-total strong{font-size:3.2rem;line-height:1.1;color:var(--fg);animation:cs-bond .3s ease-out;}
+.cs-fp-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;}
+.cs-fp-quantite{display:flex;align-items:center;gap:6px;}
+.cs-page .cs-fp-quantite button{display:flex;align-items:center;justify-content:center;width:62px;height:60px;border-radius:14px;background:rgba(var(--cs-w),.1);}
+.cs-fp-quantite b{min-width:54px;text-align:center;font-size:2rem;color:var(--fg);animation:cs-bond .3s ease-out;}
+.cs-page .cs-fp-valeur{flex:none;height:62px;border-radius:14px;background:var(--cs-champ);border:2px solid transparent;font-size:1.7rem;font-weight:700;color:var(--fg);}
+.cs-page .cs-fp-valeur.actif{border-color:var(--violet);}
+.cs-fiche-produit .cs-supprimer{height:60px;}
+.cs-page .cs-fp-actions .cs-gros{margin:0;flex:1 1 150px;max-width:240px;}
+@media (max-width:1050px){.cs-fp-bas{flex-direction:column;}.cs-fp-gauche{width:auto;max-width:none;flex:1 1 auto;min-height:150px;}.cs-fp-droite{flex:none;}.cs-fp-deroulant{flex-direction:column;}}
+@media (max-width:720px){.cs-fiche-produit{grid-row:1 / -1;}}
+
+/* Les trois grosseurs de cases (réglage « Personnalisation »). */
+.cs-page.taille-petite .cs-grille{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:88px;gap:8px;}
+.cs-page.taille-petite .cs-grille .cs-produit{padding:10px 10px 10px 15px;font-size:.82rem;}
+.cs-page.taille-petite .cs-grille .cs-produit strong{font-size:.8rem;}
+.cs-page.taille-grande .cs-grille{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));grid-auto-rows:150px;gap:12px;}
+.cs-page.taille-grande .cs-grille .cs-produit{font-size:1.2rem;}
+.cs-page.taille-grande .cs-grille .cs-produit strong{font-size:1.1rem;}
+.cs-page.taille-petite .cs-catalogue .cs-neuf{grid-template-rows:repeat(3,minmax(0,20%));grid-template-columns:repeat(3,minmax(0,21%));justify-content:center;align-content:center;}
+.cs-page.taille-moyenne .cs-catalogue .cs-neuf{grid-template-rows:repeat(3,minmax(0,26.5%));grid-template-columns:repeat(3,minmax(0,27.5%));justify-content:center;align-content:center;}
+.cs-page.taille-petite .cs-catalogue .cs-neuf .cs-produit{padding:8px 8px 8px 13px;}
+.cs-page.taille-petite .cs-catalogue .cs-neuf .cs-produit strong{font-size:.8rem;}
+.cs-page.taille-petite .cs-neuf .cs-produit span{font-size:.85rem;}
+.cs-page.taille-grande .cs-neuf .cs-produit span{font-size:1.35rem;}
+.cs-page.taille-grande .cs-neuf .cs-produit strong{font-size:1.15rem;}
+.cs-maquette.taille-petite .cs-maquette-grille{padding:9% 13%;}
+.cs-maquette.taille-moyenne .cs-maquette-grille{padding:3% 4%;}
+.cs-maquette-grille{transition:padding .35s cubic-bezier(.2,.9,.25,1.2);}
+.cs-page .cs-editeur h2{font-size:1.05rem;}
+.cs-page .cs-onglets.cs-tailles{width:min(420px,100%);margin:0;}
+
+/* Extras : à côté des variantes, le total et les boutons passent en dessous. */
+.cs-ligne small.cs-extras{display:block;}
+.cs-fp-bas.avec-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:14px 18px;}
+.cs-fp-bas.avec-extras .cs-fp-gauche{width:auto;max-width:none;min-height:0;}
+.cs-fp-bas.avec-extras .cs-fp-droite{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+.cs-fp-bas.avec-extras .cs-fp-total{align-items:flex-start;}
+.cs-fp-bas.avec-extras .cs-fp-total strong{font-size:2.5rem;}
+.cs-fp-bas.avec-extras .cs-fp-actions{flex:1;}
+.cs-page .cs-fp-variantes.plusieurs button{padding:0 12px;}
+.cs-fp-variantes.plusieurs button span{flex:1;min-width:0;text-align:left;line-height:1.2;}
+.cs-fp-variantes.plusieurs button strong{font-size:.85rem;color:var(--text-dim);white-space:nowrap;}
+.cs-fp-variantes button i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:8px;border:2px solid rgba(var(--cs-w),.25);box-sizing:border-box;}
+.cs-fp-variantes button.choisie i{border-color:var(--c);background:var(--c);color:#111;animation:cs-bond .3s ease-out;}
+.cs-page .cs-fp-variantes button i .gozly-icon{width:14px;height:14px;}
+
+/* Écran du client (deuxième écran). */
+.cs-client{position:fixed;inset:0;z-index:50;box-sizing:border-box;background:var(--cs-fond);color:#f2f0ff;font-family:Inter,sans-serif;animation:cs-apparait .35s ease-out;}
+.cs-client h1,.cs-client h2{margin:0;font-family:Fredoka,sans-serif;font-weight:600;color:#fff;}
+.cs-client p{margin:0;font-size:clamp(1.1rem,2.4vw,1.8rem);color:#c9c6e6;}
+.cs-client .vert{color:var(--cs-vert);}
+.cs-client.centre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,var(--cs-lueur),var(--cs-fond) 70%);}
+.cs-client.centre > *{animation:cs-monte .45s ease-out backwards;}
+.cs-client.centre > :nth-child(2){animation-delay:.08s;}
+.cs-client.centre > :nth-child(3){animation-delay:.16s;}
+.cs-client.centre h1{font-size:clamp(2.8rem,8vw,5.5rem);}
+.cs-client.centre > span{font-size:1.5rem;color:#c9c6e6;}
+.cs-client .cs-client-icone{width:96px;height:96px;color:var(--violet);}
+.cs-client .cs-client-icone.vert{color:var(--cs-vert);}
+.cs-client-geant{font-size:clamp(3.5rem,12vw,8rem);line-height:1.1;color:#fff;}
+.cs-client-paiement{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;}
+.cs-client-paiement div{display:flex;flex-direction:column;min-width:220px;padding:16px 28px;border-radius:20px;background:rgba(var(--cs-w),.07);}
+.cs-client-paiement div.vert{background:rgba(31,169,113,.2);}
+.cs-client-paiement strong{font-size:2.4rem;}
+.cs-client.panier{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
+.cs-client.panier section{display:flex;flex-direction:column;gap:16px;min-height:0;padding:28px;}
+.cs-client-lignes{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;}
+.cs-client-ligne{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px;margin-bottom:10px;border-radius:18px;background:var(--cs-panneau);animation:cs-entre .4s cubic-bezier(.2,.9,.25,1.2);}
+.cs-client-ligne > b{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(var(--cs-w),.09);font-size:1.2rem;}
+.cs-client-ligne span{display:block;font-size:1.35rem;font-weight:600;}
+.cs-client-ligne small{display:block;color:#a9a6c6;font-size:1rem;}
+.cs-client-ligne > strong{font-size:1.4rem;animation:cs-bond .35s ease-out;}
+.cs-client.panier aside{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:28px;background:var(--cs-panneau);}
+.cs-client.panier aside div{display:flex;justify-content:space-between;gap:12px;font-size:1.25rem;color:#c9c6e6;}
+.cs-client.panier aside div.vert{color:var(--cs-vert);}
+.cs-client.panier aside div.total{flex-direction:column;align-items:flex-end;gap:0;margin-top:14px;padding:20px 22px;border-radius:22px;background:linear-gradient(135deg,var(--violet),var(--purple));color:#fff;}
+.cs-client.panier aside .total strong{font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.15;animation:cs-bond .35s ease-out;}
+@media (max-width:620px){.cs-client.panier{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;}}
+
+/* Au paiement : le fond d'origine. Il apparaît seul en fondu, pour qu'on voie le montant glisser depuis le panier. */
+.cs-client.centre.paiement{overflow:hidden;background:var(--cs-fond);animation:none;}
+.cs-client.paiement::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,var(--cs-lueur),var(--cs-fond) 70%);animation:cs-apparait .35s ease-out;pointer-events:none;}
+.cs-client.paiement > *{position:relative;}
+.cs-client.centre.paiement > strong{animation:none;}
+/* Les montants et le libellé en très gras (le même poids dans le panier, pour que le glissement soit continu). */
+.cs-client [data-montant]{font-weight:800;}
+.cs-client.centre.paiement > span{font-weight:700;}
+.cs-client.paiement .cs-client-paiement strong{font-weight:800;}
+.cs-client.paiement .cs-client-paiement span{font-weight:700;}
+
+/* Logo de l'entreprise. */
+.cs-logo{display:flex;align-items:center;gap:10px;}
+.cs-logo .cs-appareil{flex:1;min-width:0;}
+.cs-logo img{width:100px;height:44px;object-fit:contain;}
+.cs-client-logo{width:min(560px,70vw);height:auto;max-height:44vh;object-fit:contain;}
+
+/* Recherche d'une commande : la liste à côté du clavier. */
+.cs-fenetre.large.xl{width:min(940px,100%);}
+.cs-recherche-commandes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:16px;align-items:start;}
+@media (max-width:900px){.cs-recherche-commandes{grid-template-columns:minmax(0,1fr);}.cs-recherche-commandes .cs-liste-paniers{max-height:24vh;}}
+.cs-fin em{font-style:normal;color:var(--cs-vert);font-weight:600;}
+
+.cs-nav{grid-column:1;grid-row:1;}
+.cs-catalogue{grid-column:2;grid-row:1;}
+.cs-panier{grid-column:3;grid-row:1;}
+.cs-rapport,.cs-parametres{grid-row:1;}
+.cs-catalogue{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0;}
+.cs-barre{display:flex;flex-wrap:wrap;gap:10px;}
+.cs-recherche{flex:1 1 200px;display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;border-radius:14px;background:rgba(var(--cs-w),.07);}
+.cs-recherche input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font-size:1rem;margin:0;padding:0;}
+.cs-page .cs-secondaire{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 18px;border-radius:14px;background:rgba(var(--cs-w),.1);font-weight:600;white-space:nowrap;}
+.cs-page .cs-secondaire.pleine{width:100%;}
+.cs-categories{display:flex;gap:8px;overflow-x:auto;flex:none;scrollbar-width:none;}
+.cs-categories button{height:46px;padding:0 20px;border-radius:999px;background:rgba(var(--cs-w),.07);font-weight:600;white-space:nowrap;}
+.cs-page .cs-categories button.actif{background:var(--violet);color:#fff;}
+.cs-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:112px;gap:10px;overflow-y:auto;min-height:0;align-content:start;}
+.cs-page .cs-produit{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;position:relative;padding:14px 14px 14px 19px;border-radius:16px;background:color-mix(in srgb,var(--c) 16%,var(--cs-panneau));}
+.cs-produit::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:6px;border-radius:0 6px 6px 0;background:var(--c);}
+.cs-produit span{font-weight:600;line-height:1.25;}
+.cs-produit strong{font-size:.95rem;color:var(--c);}
+
+.cs-panier{display:flex;flex-direction:column;min-height:0;background:var(--cs-panneau);border-left:1px solid rgba(var(--cs-w),.08);}
+.cs-panier-tete{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;min-height:70px;box-sizing:border-box;}
+.cs-page .cs-rond{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--cs-w),.1);flex:none;}
+.cs-lignes{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px;min-height:60px;}
+.cs-vide{height:100%;display:flex;align-items:center;justify-content:center;animation:cs-apparait .35s ease-out;}
+/* Couleur pleine (pas d'opacité) : sinon les calques de l'icône paraissent. */
+.cs-page .cs-vide .gozly-icon{width:64px;height:64px;color:var(--cs-repere);}
+
+.cs-glissiere{display:grid;grid-template-rows:1fr;animation:cs-entre .35s cubic-bezier(.2,.9,.25,1.25);transition:grid-template-rows .22s ease .1s;}
+.cs-glissiere > div{min-height:0;overflow:hidden;}
+.cs-glissiere.sort{grid-template-rows:0fr;}
+.cs-glissiere.cachee .cs-rail{visibility:hidden;}
+.cs-rail{position:relative;margin-bottom:8px;border-radius:14px;overflow:hidden;}
+.cs-fond{position:absolute;inset:0;display:flex;align-items:center;padding:0 20px;color:#fff;}
+.cs-fond.modifier{background:color-mix(in srgb,var(--violet) calc(var(--f) * 100%),var(--cs-ligne));justify-content:flex-start;}
+.cs-fond.supprimer{background:color-mix(in srgb,#d6455d calc(var(--f) * 100%),var(--cs-ligne));justify-content:flex-end;}
+.cs-page .cs-fond .gozly-icon{width:24px;height:24px;transform:scale(calc(.6 + var(--f) * .4));}
+.cs-page .cs-fond.pret .gozly-icon{transform:scale(1.35);transition:transform .2s cubic-bezier(.2,.9,.25,2);}
+.cs-ligne{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--cs-ligne);touch-action:pan-y;cursor:grab;transition:transform .35s cubic-bezier(.2,.9,.25,1.3);}
+.cs-ligne.glisse{transition:none;cursor:grabbing;}
+.cs-ligne span{display:block;font-weight:600;font-size:.95rem;}
+.cs-ligne small{color:var(--text-dim);}
+.cs-compte{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(var(--cs-w),.1);font-size:.9rem;animation:cs-bond .35s ease-out;}
+.cs-etiquette{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(31,169,113,.22);color:var(--cs-vert);font-style:normal;font-size:.75rem;font-weight:600;animation:cs-bond .35s ease-out;}
+.cs-ligne > strong{text-align:right;}
+.cs-ligne > strong s{display:block;color:var(--text-dim);font-weight:400;font-size:.8rem;}
+.cs-ligne > strong span{animation:cs-bond .35s ease-out;}
+
+.cs-pied{padding:12px 16px 16px;border-top:1px solid rgba(var(--cs-w),.1);}
+.cs-total{display:flex;justify-content:space-between;padding:2px 0;color:var(--text-dim);}
+.cs-total.grand{color:var(--fg);font-size:1.6rem;font-weight:700;padding:6px 0 0;}
+.cs-page .cs-gros{width:100%;height:60px;margin-top:12px;border-radius:16px;background:#1fa971;color:#fff;font-size:1.2rem;font-weight:700;}
+
+.cs-voile{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:12px;}
+.cs-fenetre{width:min(400px,100%);max-height:100%;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:18px;border-radius:22px;background:var(--cs-fenetre);border:1px solid rgba(var(--cs-w),.1);}
+.cs-fenetre.large{width:min(760px,100%);}
+.cs-fenetre-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;}
+.cs-ecran{display:flex;flex-direction:column;align-items:center;padding:12px;margin-bottom:10px;border-radius:14px;background:var(--cs-champ);}
+.cs-ecran strong{font-size:2rem;color:var(--fg);}
+.cs-ecran span{font-size:1.2rem;color:var(--cs-vert);font-weight:600;}
+.cs-choix{display:flex;gap:8px;margin-bottom:10px;}
+.cs-choix button{flex:1;height:44px;border-radius:12px;background:rgba(var(--cs-w),.07);}
+.cs-page .cs-choix button.actif{background:var(--violet);color:#fff;}
+.cs-pave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.cs-page .cs-pave button{height:clamp(48px,8vh,64px);border-radius:14px;background:rgba(var(--cs-w),.08);font-size:1.4rem;font-weight:600;display:flex;align-items:center;justify-content:center;}
+
+.cs-paiement{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+.cs-paiement-gauche{display:flex;flex-direction:column;gap:8px;}
+.cs-somme{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;background:var(--cs-champ);}
+.cs-somme strong{font-size:1.6rem;color:var(--fg);}
+.cs-somme.monnaie.ok{background:rgba(31,169,113,.2);}
+.cs-somme.monnaie.ok strong{color:var(--cs-vert);}
+.cs-rapides{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:4px;}
+.cs-page .cs-rapides button{height:52px;border-radius:14px;background:rgba(var(--cs-w),.1);font-weight:600;}
+
+.cs-fin{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 20px;}
+.cs-page .cs-fin .gozly-icon{width:56px;height:56px;color:var(--cs-vert);}
+.cs-fin strong{font-size:3rem;color:var(--fg);}
+
+.cs-page .cs-lien{height:44px;padding:0 10px;color:var(--cs-rouge);}
+.cs-page .cs-lien.pleine{width:100%;margin-top:8px;}
+
+/* Menu « ⋯ » : il se déploie à partir du bouton. */
+.cs-menu-boite{position:relative;}
+.cs-page .cs-points{transition:background-color .2s,transform .15s ease;}
+.cs-page .cs-points.actif{background:var(--violet);color:#fff;}
+/* La pointe du triangle de points : vers le bas fermé, vers le haut ouvert. */
+.cs-page .cs-points .gozly-icon{transform:rotate(180deg);transition:transform .35s cubic-bezier(.2,.9,.25,1.5);}
+.cs-page .cs-points.actif .gozly-icon{transform:rotate(0deg);}
+.cs-dehors{position:fixed;inset:0;z-index:9;}
+.cs-menu{position:absolute;z-index:10;top:50px;right:0;width:min(320px,86vw);max-height:calc(100vh - 80px);overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:10px;border-radius:20px;background:var(--cs-menu);border:1px solid rgba(var(--cs-w),.12);box-shadow:0 20px 50px rgba(0,0,0,.55);transform-origin:calc(100% - 20px) -20px;}
+.cs-menu.ouvert{animation:cs-deploie .32s cubic-bezier(.2,.9,.25,1.2) backwards;}
+.cs-menu.sortie{animation:cs-replie .2s ease-in forwards;pointer-events:none;}
+.cs-menu-vue{display:flex;flex-direction:column;gap:10px;animation:cs-glisse-gauche .28s cubic-bezier(.2,.9,.25,1.15) backwards;}
+.cs-menu-vue.liste{gap:4px;animation-name:cs-glisse-droite;}
+.cs-page .cs-option{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 14px;border-radius:12px;font-weight:600;text-align:left;}
+.cs-page .cs-option:active:not(:disabled),.cs-page .cs-option:hover:not(:disabled){background:rgba(var(--cs-w),.08);}
+.cs-option span{flex:1;}
+.cs-option em{font-style:normal;color:var(--cs-vert);}
+.cs-page .cs-option.danger{color:var(--cs-rouge);}
+.cs-page .cs-retour{display:flex;align-items:center;gap:8px;height:40px;font-family:Fredoka,sans-serif;font-weight:600;font-size:1.05rem;color:var(--fg);}
+
+.cs-choix-rabais{display:flex;flex-direction:column;gap:10px;}
+.cs-puces{display:flex;flex-wrap:wrap;gap:8px;}
+.cs-perso{display:flex;gap:8px;align-items:center;}
+.cs-bascule{position:relative;display:flex;padding:3px;border-radius:12px;background:var(--cs-champ);}
+.cs-bascule::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:40px;border-radius:10px;background:var(--violet);transition:transform .3s cubic-bezier(.2,.9,.25,1.35);}
+.cs-bascule[data-droite="true"]::before{transform:translateX(40px);}
+.cs-bascule button{position:relative;width:40px;height:38px;font-weight:700;}
+.cs-page .cs-bascule button{display:flex;align-items:center;justify-content:center;}
+.cs-page .cs-bascule button.actif{color:#fff;background:none;}
+.cs-page .cs-champ{flex:1;min-width:0;height:44px;border-radius:12px;background:var(--cs-champ);border:2px solid transparent;font-weight:700;font-size:1.05rem;transition:border-color .2s;}
+.cs-page .cs-champ.actif{border-color:var(--violet);}
+.cs-champ em{font-style:normal;font-weight:500;font-size:.95rem;color:var(--text-dim);}
+.cs-depli{display:grid;grid-template-rows:0fr;margin-top:-10px;flex:none;visibility:hidden;transition:grid-template-rows .3s ease,margin .3s ease,visibility .3s;}
+.cs-depli > div{min-height:0;overflow:hidden;}
+.cs-depli.ouvert{grid-template-rows:1fr;margin-top:0;visibility:visible;}
+.cs-page .cs-menu .cs-pave button,.cs-page .cs-fiche .cs-pave button{height:clamp(38px,5.6vh,56px);font-size:1.2rem;}
+
+/* Menu : deux options côte à côte. */
+.cs-option-duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.cs-page .cs-option-duo .cs-option{justify-content:center;gap:8px;padding:0 8px;background:rgba(var(--cs-w),.07);}
+.cs-pastille{min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--violet);color:#fff;font-size:.75rem;animation:cs-bond .35s ease-out;}
+
+/* Liste des rabais. */
+.cs-rabais-liste{display:flex;flex-direction:column;gap:6px;}
+.cs-rabais-perso,.cs-rabais-favori{flex:none;border-radius:12px;background:rgba(var(--cs-w),.07);border:2px solid transparent;transition:border-color .2s,background-color .2s;}
+.cs-rabais-perso.choisi,.cs-rabais-favori.choisi{border-color:var(--violet);background:rgba(var(--cs-accent-rgb),.22);}
+.cs-rabais-favori{display:flex;align-items:center;animation:cs-monte .25s ease-out;}
+.cs-page .cs-rabais-rangee{display:flex;align-items:center;gap:10px;flex:1;width:100%;min-width:0;height:48px;padding:0 12px;text-align:left;font-weight:600;}
+.cs-rabais-rangee span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cs-rabais-rangee em{font-style:normal;color:var(--cs-vert);}
+.cs-page .cs-rabais-retirer{display:flex;align-items:center;justify-content:center;width:44px;height:48px;color:var(--text-dim);}
+.cs-page .cs-rabais-retirer .gozly-icon{width:14px;height:14px;}
+.cs-page .cs-chevron{transition:transform .3s cubic-bezier(.2,.9,.25,1.5);}
+.cs-page .cs-chevron.ouvert{transform:rotate(180deg);}
+.cs-rabais-perso > .cs-depli{margin-top:0;}
+.cs-rabais-perso > .cs-depli > div > .cs-perso{padding:2px 8px 8px;}
+.cs-rabais-perso .cs-pave{padding:0 8px 8px;}
+.cs-page .cs-rabais-ajouter{display:flex;flex:none;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:12px;border:2px dashed rgba(var(--cs-w),.25);color:var(--text-dim);font-weight:600;}
+
+/* Paniers mis de côté. */
+.cs-liste-paniers{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;}
+.cs-garde{display:flex;align-items:center;gap:10px;flex:none;padding-right:10px;border-radius:14px;background:rgba(var(--cs-w),.06);animation:cs-monte .3s ease-out backwards;animation-delay:calc(var(--n) * 40ms);}
+.cs-page .cs-garde-choisir{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:12px 14px;text-align:left;}
+.cs-garde-choisir span{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;}
+.cs-garde-choisir small{display:block;color:var(--text-dim);font-weight:400;}
+.cs-garde-choisir strong{font-size:1.15rem;}
+
+/* Clavier Gozly dans une fenêtre (on garde notre propre bouton de validation). */
+.cs-clavier-texte{animation:cs-monte .25s ease-out;}
+.cs-formulaire .cs-champ em{font-size:1rem;}
+
+/* Grand panneau d'un produit : tout au même endroit, le pavé glisse à côté quand un champ le demande. */
+.cs-voile.flou{animation:none;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);}
+.cs-fenetre.cs-fiche{animation:none;width:auto;max-width:100%;padding:22px;}
+.cs-fiche-corps{display:flex;align-items:flex-start;}
+.cs-fiche-champs{display:flex;flex-direction:column;gap:14px;width:380px;min-width:0;flex:0 1 380px;}
+.cs-fiche-rabais{width:300px;max-height:min(430px,70vh);overflow-y:auto;margin-left:14px;flex:0 1 300px;}
+.cs-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.cs-bloc{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:rgba(var(--cs-w),.04);}
+.cs-page .cs-bloc h3,.cs-page .cs-clavier h3{font-size:.95rem;color:var(--text-dim);}
+.cs-page .cs-duo .cs-champ{flex:none;height:52px;font-size:1.3rem;}
+.cs-ecran s{color:var(--text-dim);}
+.cs-fiche .cs-ecran{margin:0;}
+.cs-ecran strong{animation:cs-bond .3s ease-out;}
+.cs-compteur{display:flex;align-items:center;justify-content:space-between;height:52px;}
+.cs-page .cs-compteur .cs-rond{width:52px;height:52px;}
+.cs-compteur b{min-width:50px;text-align:center;font-size:1.8rem;animation:cs-bond .3s ease-out;}
+.cs-actions{display:flex;gap:10px;}
+.cs-page .cs-actions .cs-gros{margin-top:0;}
+.cs-page .cs-supprimer{width:60px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:16px;background:rgba(214,69,93,.2);color:var(--cs-rouge);}
+.cs-clavier{flex:none;width:0;overflow:hidden;opacity:0;visibility:hidden;transition:width .38s cubic-bezier(.2,.9,.25,1.1),opacity .25s,visibility .38s;}
+.cs-clavier.ouvert{width:296px;opacity:1;visibility:visible;}
+.cs-clavier > div{display:flex;flex-direction:column;gap:10px;width:280px;margin-left:16px;}
+.cs-page .cs-ok{height:52px;border-radius:14px;background:var(--violet);color:#fff;font-weight:700;}
+
+/* Liste et formulaire des produits. */
+.cs-liste-produits{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;}
+.cs-page .cs-rangee{display:grid;grid-template-columns:10px minmax(0,1fr) auto 20px;gap:12px;align-items:center;flex:none;height:52px;padding:0 14px;border-radius:12px;background:rgba(var(--cs-w),.05);text-align:left;font-weight:600;}
+.cs-rangee i{width:10px;height:10px;border-radius:50%;background:var(--c);}
+.cs-rangee em{font-style:normal;color:var(--text-dim);}
+.cs-formulaire{display:flex;flex-direction:column;gap:12px;animation:cs-glisse-gauche .28s cubic-bezier(.2,.9,.25,1.15) backwards;}
+.cs-page .cs-saisie{box-sizing:border-box;width:100%;height:50px;margin:0;padding:0 14px;border-radius:12px;border:2px solid transparent;background:var(--cs-champ);color:var(--fg);font-size:1.05rem;outline:0;user-select:text;}
+.cs-page .cs-saisie:focus{border-color:var(--violet);}
+.cs-formulaire .cs-puces button{height:42px;padding:0 14px;border-radius:12px;background:rgba(var(--cs-w),.08);}
+.cs-page .cs-formulaire .cs-puces button.actif{background:var(--violet);color:#fff;}
+.cs-formulaire .cs-choix{margin:0;}
+.cs-formulaire .cs-champ{flex:none;height:52px;font-size:1.3rem;}
+.cs-apparait-bloc{display:flex;flex-direction:column;gap:12px;animation:cs-monte .25s ease-out;}
+.cs-formulaire .cs-depli{margin-top:-12px;}
+.cs-formulaire .cs-depli.ouvert{margin-top:0;}
+.cs-page .cs-menu .cs-pave button,.cs-page .cs-fiche .cs-pave button,.cs-page .cs-formulaire .cs-pave button{height:clamp(38px,6vh,56px);font-size:1.2rem;}
+
+/* Animations. */
+.cs-voile{animation:cs-apparait .2s ease-out;}
+.cs-fenetre{animation:cs-pop .35s cubic-bezier(.2,.9,.25,1.2);}
+.cs-grille .cs-produit{animation:cs-monte .35s ease-out backwards;animation-delay:calc(var(--n) * 18ms);}
+.cs-page button{transition:transform .15s ease,background-color .2s,opacity .2s;}
+.cs-total.grand span:last-child{display:inline-block;animation:cs-bond .35s ease-out;}
+.cs-total.rabais{align-items:center;color:var(--cs-vert);animation:cs-monte .25s ease-out;}
+.cs-page .cs-total.rabais button{display:flex;padding:4px;}
+.cs-page .cs-total.rabais .gozly-icon{width:14px;height:14px;}
+.cs-page .cs-fin .gozly-icon{animation:cs-bond .6s cubic-bezier(.2,.9,.25,1.6) .1s backwards;}
+@keyframes cs-glisse-gauche{from{opacity:0;transform:translateX(40px);}}
+@keyframes cs-glisse-droite{from{opacity:0;transform:translateX(-40px);}}
+@keyframes cs-apparait{from{opacity:0;}}
+@keyframes cs-monte{from{opacity:0;transform:translateY(10px);}}
+@keyframes cs-entre{from{opacity:0;transform:translateX(30px) scale(.94);}}
+@keyframes cs-bond{0%{transform:scale(.7);}60%{transform:scale(1.14);}100%{transform:scale(1);}}
+@keyframes cs-pop{from{opacity:0;transform:translateY(24px) scale(.9);}}
+@keyframes cs-deploie{from{opacity:0;transform:scale(.2);}}
+@keyframes cs-replie{to{opacity:0;transform:scale(.2);}}
+@media (prefers-reduced-motion:reduce){.cs-page *{animation:none !important;transition:none !important;}}
+
+/* Écran étroit (aperçu dans un petit panneau) : le panier passe sous le catalogue. */
+@media (max-width:720px){
+  .cs-page{grid-template-columns:76px minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
+  .cs-nav{grid-row:1 / -1;padding:12px 6px;}
+  .cs-panier{grid-column:2;grid-row:2;}
+  .cs-fiche-produit{grid-row:1 / -1;}
+  .cs-panier{border-left:0;border-top:1px solid rgba(var(--cs-w),.12);}
+  .cs-barre{flex-wrap:wrap;}
+  .cs-recherche{flex-basis:100%;}
+}
+
+/* Le panneau d'un produit s'empile quand il manque de largeur. */
+@media (max-width:1050px){
+  .cs-fiche-corps{flex-direction:column;align-items:stretch;}
+  .cs-fenetre.cs-fiche{width:min(480px,100%);}
+  .cs-fiche-champs,.cs-fiche-rabais{width:auto;flex:none;}
+  .cs-fiche-rabais{margin:14px 0 0;max-height:none;}
+  .cs-clavier,.cs-clavier.ouvert{width:auto;}
+  .cs-clavier{max-height:0;transition:max-height .35s ease,opacity .25s,visibility .35s;}
+  .cs-clavier.ouvert{max-height:420px;}
+  .cs-clavier > div{width:auto;margin:14px 0 0;}
+}
+
+/* Impression : seulement le reçu, en format ruban. */
+.cs-recu{display:none;}
+@media print{
+  body{background:#fff !important;}
+  .cs-page{position:static;display:block;background:#fff;}
+  .cs-page > :not(.cs-recu){display:none !important;}
+  .cs-page .cs-recu{display:block;width:72mm;padding:0;margin:0;box-shadow:none;}
+}
+.cs-page .cs-gros{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;}
+.cs-fenetre > .cs-gros{flex:none;}
+.cs-paiement .cs-gros{flex:none;}
+.cs-pied .cs-gros{flex:none;}
+.cs-page .cs-clavier-texte button.sg-ok{display:none;}
+.cs-formulaire .cs-perso .cs-champ{flex:1;}
+.cs-page .cs-danger{height:40px;padding:0 12px;border-radius:10px;background:#d6455d;color:#fff;font-weight:600;}

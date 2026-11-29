@@ -28,5 +28,10 @@
       "path": "/api/cron/nettoyer-ventes",
       "schedule": "20 6 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "caisse-prototype": false
+    }
+  }
 }
