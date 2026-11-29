@@ -6,26 +6,7 @@ import { notifierNouveauMessage } from "@/lib/pushServer";
 import { reactionsDe } from "@/lib/chatReactions";
 import { chargerRestrictions, conversationDirecteBloquee } from "@/lib/chatRestrictions";
 import { employesAvecEmoji, profilsNoms } from "@/lib/profilsChat";
-
-async function aAcces(service, employe, conversationId) {
-  const { data: conversation } = await service
-    .from("conversations")
-    .select("id, type, entreprise_id")
-    .eq("id", conversationId)
-    .maybeSingle();
-
-  if (!conversation || conversation.entreprise_id !== employe.entreprise_id) return false;
-  if (conversation.type === "equipe") return true;
-
-  const { data: participation } = await service
-    .from("conversation_participants")
-    .select("id")
-    .eq("conversation_id", conversationId)
-    .eq("employe_id", employe.id)
-    .maybeSingle();
-
-  return !!participation;
-}
+import { aAccesConversation as aAcces } from "@/lib/chatServer";
 
 // Messages qui portent une proposition d'échange de quart : on joint la demande (statut, quart)
 // pour que la conversation affiche la carte avec Accepter / Refuser.
@@ -79,6 +60,7 @@ async function resoudreNoms(service, messages, employeIdCourant) {
       expediteurNom: expediteurNom(m),
       expediteurEmoji: m.employe_id ? employes?.find((e) => e.id === m.employe_id)?.emoji || null : null,
       deMoi: m.employe_id === employeIdCourant,
+      expediteurEmployeId: m.employe_id || null, // pour pouvoir bloquer un collègue
       demandeEchangeId: m.demande_echange_id || null,
       systeme: m.systeme || null, // message d'information d'un groupe (quitté, ajouté…)
       reponse: parent
@@ -117,7 +99,10 @@ export async function GET(request) {
     .maybeSingle();
   if (!erreurMasque && masque?.masque_le) query = query.gt("created_at", masque.masque_le);
 
-  const { data: messages } = await query;
+  const { data: tous } = await query;
+  // Les messages des personnes que j'ai bloquées ne me sont plus montrés.
+  const { mesBlocages } = await chargerRestrictions(service, employe.id);
+  const messages = (tous || []).filter((m) => m.systeme || !mesBlocages.has(m.employe_id));
   const resolus = await ajouterEchanges(service, await resoudreNoms(service, messages || [], employe.id), employe.id);
 
   const reactions = await reactionsDe(service, resolus.map((m) => m.id), `e:${employe.id}`);

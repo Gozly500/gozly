@@ -5032,3 +5032,14 @@ html:not([data-theme="clair"]):not([data-theme="sobre"]) :is(.widget-card.drag-o
 .dispo-moi .dispo-ligne{flex-direction:row;flex-wrap:nowrap;align-items:center;}
 .dispo-ligne .admin-row-main{flex:1;min-width:0;}
 .dispo-ligne .admin-icon-btn{flex:none;width:auto;}
+
+/* Discussion : les messages signalés par les employés. */
+.signalements{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;padding:16px;border-radius:18px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,120,120,0.35);}
+.signalements h2{margin:0;font-size:17px;color:var(--fg);}
+.signalements article{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:rgba(var(--w),0.06);}
+.signalements-tete{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--fg);}
+.signalements-tete span{font-size:13px;color:var(--text-dim);}
+.signalements article p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
+.signalements small{color:var(--text-dim);}
+.signalements-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.signalements-erreur{margin:0;color:#ff9494;}

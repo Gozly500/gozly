@@ -75,6 +75,19 @@ const sections = [
     ],
   },
   {
+    titre: "Discussion et contenu publié par les utilisateurs",
+    contenu: [
+      "La discussion est réservée aux membres d'une même entreprise. Aucun contenu abusif n'y est toléré, notamment :",
+      [
+        "le harcèlement, l'intimidation ou les menaces;",
+        "les propos haineux, discriminatoires, violents ou à caractère sexuel;",
+        "tout contenu illégal ou qui porte atteinte à la vie privée d'une autre personne.",
+      ],
+      "Chaque utilisateur peut signaler un message et bloquer un collègue directement dans l'application. L'entreprise est avisée dans son tableau de bord; elle et Gozly examinent les signalements dans les 24 heures, retirent le contenu fautif et peuvent retirer l'accès à son auteur.",
+      `Vous pouvez aussi nous signaler un abus à ${LEGAL.courrielContact}.`,
+    ],
+  },
+  {
     titre: "Services de tiers",
     contenu: [
       "Gozly peut se connecter à des services externes que vous choisissez (par exemple Wix ou un service de paie). Leur fonctionnement et leurs conditions relèvent de ces tiers; nous ne sommes pas responsables de leurs interruptions ou de leurs changements.",

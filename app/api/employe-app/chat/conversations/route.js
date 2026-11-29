@@ -49,7 +49,7 @@ export async function GET(request) {
 
   const dernierParConversation = {};
   for (const m of dernierMessages || []) {
-    if (m.systeme) continue;
+    if (m.systeme || restrictions.mesBlocages.has(m.employe_id)) continue;
     if (!dernierParConversation[m.conversation_id]) dernierParConversation[m.conversation_id] = m;
   }
 
@@ -115,6 +115,7 @@ export async function GET(request) {
       autreEmployeId: autreEmployeId(id),
       // Le propriétaire a coupé la communication avec cette personne : on voit la conversation, sans pouvoir écrire.
       bloquee: !!autreEmployeId(id) && restrictions.bloques.has(autreEmployeId(id)),
+      bloqueeParMoi: !!autreEmployeId(id) && restrictions.mesBlocages.has(autreEmployeId(id)),
       dernierMessage: dernierParConversation[id]?.contenu || null,
       dernierMessageDate: dernierParConversation[id]?.created_at || null,
       dernierDeMoi: dernierParConversation[id]?.employe_id === employe.id,
@@ -132,5 +133,9 @@ export async function GET(request) {
     .map((c) => ({ ...c, sourdine: sourdines.has(c.id) }))
     .sort((a, b) => new Date(b.dernierMessageDate || 0) - new Date(a.dernierMessageDate || 0));
 
-  return NextResponse.json({ conversations, permissions: { groupes: restrictions.groupes, multi: restrictions.multi, rappels: await peutCreerRappels(service, employe.id) } });
+  // Ceux que j'ai bloqués moi-même, pour pouvoir les débloquer.
+  const idsBloques = [...restrictions.mesBlocages];
+  const { data: bloquesNoms } = idsBloques.length > 0 ? await service.from("employes").select("id, nom").in("id", idsBloques).order("nom") : { data: [] };
+
+  return NextResponse.json({ conversations, personnesBloquees: bloquesNoms || [], permissions: { groupes: restrictions.groupes, multi: restrictions.multi, rappels: await peutCreerRappels(service, employe.id) } });
 }

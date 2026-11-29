@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashSidebar from "@/components/DashSidebar";
 import DiscussionSection from "@/components/discussion/DiscussionSection";
+import Signalements from "@/components/discussion/Signalements";
 import { supabase } from "@/lib/supabaseClient";
 import { resoudreEntrepriseActive } from "@/lib/entreprise";
 import { useT } from "@/components/LangProvider";
@@ -87,7 +88,10 @@ export default function DiscussionContent() {
           {!entrepriseId ? (
             <p style={{ color: "var(--text-dim)" }}>{t("Aucune entreprise associée à ce compte.")}</p>
           ) : (
-            <DiscussionSection entrepriseId={entrepriseId} userId={user?.id} />
+            <>
+              <Signalements entrepriseId={entrepriseId} />
+              <DiscussionSection entrepriseId={entrepriseId} userId={user?.id} />
+            </>
           )}
         </div>
       </main>
