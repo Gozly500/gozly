@@ -8,18 +8,11 @@ import { Fenetre } from "./fenetre";
 import { Calculatrice } from "./calculatrice";
 import { IconCalculatrice } from "./icone-calculatrice";
 import { FenetreNip } from "./nip";
+import { PERIODES, FenetreDates, bornes, ecartPourcent, titrePeriode } from "./periodes";
 
 export const cleJour = (d) => new Date(d).toLocaleDateString("en-CA"); // AAAA-MM-JJ
 const heure = (d) => new Date(d).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
 const articlesDe = (lignes) => lignes.reduce((n, l) => n + l.qte, 0);
-
-function titreJour(date) {
-  const hier = new Date();
-  hier.setDate(hier.getDate() - 1);
-  if (cleJour(date) === cleJour(new Date())) return "Aujourd'hui";
-  if (cleJour(date) === cleJour(hier)) return "Hier";
-  return date.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" });
-}
 
 export function resumer(ventes) {
   const bonnes = ventes.filter((v) => !v.annulee);
@@ -86,32 +79,40 @@ function FenetreVente({ vente, fermee, onImprimer, onAnnuler, onFermer }) {
 }
 
 export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotures, fondDefaut, tiroirs, onTiroirs, onImprimerVente, onImprimerRapport, onAnnuler }) {
-  const [decalage, setDecalage] = useState(0); // jours avant aujourd'hui
+  const [choix, setChoix] = useState({ type: "jour", decalage: 0 }); // jour | semaine | mois | dates
+  const [dates, setDates] = useState(false);
   const [saisie, setSaisie] = useState(null); // fond | compte
   const [numero, setNumero] = useState(null); // la vente ouverte
   const [calculatrice, setCalculatrice] = useState(false);
   const [fermeture, setFermeture] = useState(null); // compte | resume | nip | rouvrir
 
-  const date = new Date();
-  date.setDate(date.getDate() - decalage);
-  const jour = cleJour(date);
-  const duJour = ventes.filter((v) => cleJour(v.date) === jour);
-  const r = resumer(duJour);
+  const p = bornes(choix);
+  const unJour = p.debut === p.fin;
+  const jour = p.debut;
+  const passe = jour !== cleJour(new Date());
+  const entre = (debut, fin) => ventes.filter((v) => cleJour(v.date) >= debut && cleJour(v.date) <= fin);
+  const choisies = entre(p.debut, p.fin);
+  const r = resumer(choisies);
+  const avant = resumer(entre(p.avantDebut, p.avantFin));
+  const pourcent = (champ) => {
+    const n = ecartPourcent(r[champ], avant[champ]);
+    return n === null ? null : <em className={n > 0 ? "hausse" : n < 0 ? "baisse" : ""}>{n > 0 ? "+" : ""}{n} %</em>;
+  };
   const tiroir = tiroirs[jour] || {};
   // Le fond des paramètres s'applique tant qu'on ne l'a pas changé pour la journée.
   const fond = tiroir.fond ?? fondDefaut;
   // Après une réouverture, le tiroir repart du montant compté à ce moment-là : seules les ventes suivantes s'ajoutent.
-  const ventesTiroir = resumer(duJour.filter((v) => !tiroir.depuis || v.date >= tiroir.depuis)).total;
+  const ventesTiroir = resumer(choisies.filter((v) => !tiroir.depuis || v.date >= tiroir.depuis)).total;
   const attendu = fond + ventesTiroir;
   const ecart = tiroir.compte === undefined ? null : tiroir.compte - attendu;
-  const vente = duJour.find((v) => v.numero === numero);
-  const cloture = clotures[jour];
+  const vente = choisies.find((v) => v.numero === numero);
+  const cloture = unJour ? clotures[jour] : undefined;
 
   function fermerJournee(employe) {
     // Le fond de la journée est figé : changer le réglage plus tard ne modifie pas le rapport.
     onTiroirs({ ...tiroirs, [jour]: { ...tiroir, fond } });
     onClotures({ ...clotures, [jour]: { par: employe.nom, date: new Date().toISOString() } });
-    if (!decalage) onFermee();
+    if (!passe) onFermee();
     setFermeture(null);
   }
 
@@ -126,42 +127,51 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
     <section className="cs-rapport">
       <div className="cs-rapport-tete">
         <h1>Rapport</h1>
-        <div className="cs-jour">
-          <button className="cs-rond" aria-label="Jour précédent" onClick={() => setDecalage(decalage + 1)}><IconFlecheGauche className="gozly-icon" /></button>
-          <strong key={jour}>{titreJour(date)}</strong>
-          <button className="cs-rond" aria-label="Jour suivant" disabled={!decalage} onClick={() => setDecalage(decalage - 1)}><IconFlecheDroite className="gozly-icon" /></button>
-        </div>
         <div className="cs-outils">
           <button className="cs-secondaire icone" aria-label="Calculatrice" onClick={() => setCalculatrice(true)}><IconCalculatrice className="gozly-icon" /></button>
-          <button className="cs-secondaire" disabled={!duJour.length} onClick={() => onImprimerRapport({ titre: date.toLocaleDateString("fr-CA"), r, fond, tiroir, attendu, ecart, cloture })}>
+          <button className="cs-secondaire" disabled={!choisies.length} onClick={() => onImprimerRapport(unJour ? { titre: p.debut, r, fond, tiroir, attendu, ecart, cloture } : { titre: `${p.debut} au ${p.fin}`, r })}>
             <IconImprimante className="gozly-icon" /> Imprimer
           </button>
+        </div>
+      </div>
+
+      <div className="cs-periodes">
+        <div>
+          {PERIODES.map(([cle, nom, valeur]) => {
+            const actif = cle === "dates" ? choix.type === "dates" : choix.type === valeur.type && choix.decalage === valeur.decalage;
+            return <button key={cle} className={actif ? "actif" : ""} onClick={() => (cle === "dates" ? setDates(true) : setChoix(valeur))}>{nom}</button>;
+          })}
+        </div>
+        <div className="cs-jour">
+          {choix.type === "jour" && <button className="cs-rond" aria-label="Jour précédent" onClick={() => setChoix({ type: "jour", decalage: choix.decalage + 1 })}><IconFlecheGauche className="gozly-icon" /></button>}
+          <strong key={p.debut + p.fin}>{titrePeriode(p)}</strong>
+          {choix.type === "jour" && <button className="cs-rond" aria-label="Jour suivant" disabled={!choix.decalage} onClick={() => setChoix({ type: "jour", decalage: choix.decalage - 1 })}><IconFlecheDroite className="gozly-icon" /></button>}
         </div>
       </div>
 
       {cloture && (
         <div className="cs-fermee">
           <span>Caisse fermée à {heure(cloture.date)} par {cloture.par}</span>
-          <button onClick={() => (decalage ? setFermeture("rouvrir") : onOuvrir())}>Rouvrir</button>
+          <button onClick={() => (passe ? setFermeture("rouvrir") : onOuvrir())}>Rouvrir</button>
         </div>
       )}
 
-      <div key={jour} className="cs-rapport-corps">
+      <div key={p.debut + p.fin} className="cs-rapport-corps">
         <div className="cs-chiffres">
-          <div className="principal"><span>Total de la journée</span><strong>{argent(r.total)}</strong></div>
-          <div><span>Transactions</span><strong>{r.nb}</strong></div>
-          <div><span>Panier moyen</span><strong>{argent(r.moyen)}</strong></div>
-          <div><span>Articles vendus</span><strong>{r.articles}</strong></div>
+          <div className="principal"><span>{unJour ? "Total de la journée" : "Total de la période"}</span><strong>{argent(r.total)}{pourcent("total")}</strong></div>
+          <div><span>Transactions</span><strong>{r.nb}{pourcent("nb")}</strong></div>
+          <div><span>Panier moyen</span><strong>{argent(r.moyen)}{pourcent("moyen")}</strong></div>
+          <div><span>Articles vendus</span><strong>{r.articles}{pourcent("articles")}</strong></div>
         </div>
 
         <div className="cs-colonnes">
           <div>
             <div className="cs-carte">
               <h2>Transactions</h2>
-              {duJour.length === 0 && <div className="cs-aucun">Aucune vente</div>}
-              {[...duJour].reverse().map((v) => (
+              {choisies.length === 0 && <div className="cs-aucun">Aucune vente</div>}
+              {[...choisies].sort((a, b) => b.date.localeCompare(a.date)).map((v) => (
                 <button key={v.numero} className={"cs-transaction" + (v.annulee ? " annulee" : "")} onClick={() => setNumero(v.numero)}>
-                  <span>n° {v.numero}<small>{heure(v.date)}</small></span>
+                  <span>n° {v.numero}<small>{unJour ? "" : `${new Date(v.date).toLocaleDateString("fr-CA", { day: "numeric", month: "short" })}, `}{heure(v.date)}</small></span>
                   <span>{v.client || `${articlesDe(v.lignes)} article${articlesDe(v.lignes) > 1 ? "s" : ""}`}{v.annulee && <small>Annulée</small>}</span>
                   <strong>{argent(v.comptant)}</strong>
                 </button>
@@ -181,7 +191,7 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
               <Rangee nom="Rabais accordés" valeur={argent(r.rabais)} />
               <Rangee nom={`Ventes annulées (${r.nbAnnulees})`} valeur={argent(r.annule)} />
             </div>
-            <div className="cs-carte">
+            {unJour && <div className="cs-carte">
               <h2>Tiroir-caisse</h2>
               <button className="cs-total cs-touchable" disabled={!!cloture} onClick={() => setSaisie("fond")}><span>Fond de caisse</span><span>{argent(fond)}</span></button>
               <Rangee nom="Ventes comptant" valeur={argent(ventesTiroir)} />
@@ -193,8 +203,8 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
                   <strong>{argent(Math.abs(ecart))}</strong>
                 </div>
               )}
-            </div>
-            {!cloture && (decalage ? duJour.length > 0 : ouverte) && (
+            </div>}
+            {unJour && !cloture && (passe ? choisies.length > 0 : ouverte) && (
               <button className="cs-fermer-caisse" onClick={() => setFermeture(tiroir.compte === undefined ? "compte" : "resume")}>Fermer la caisse</button>
             )}
           </div>
@@ -231,8 +241,9 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
         <FenetreNip titre={fermeture === "nip" ? "Fermer la caisse" : "Rouvrir la caisse"} onFermer={() => setFermeture(null)}
           onValide={fermeture === "nip" ? fermerJournee : rouvrir} />
       )}
+      {dates && <FenetreDates depart={p} onValider={(du, au) => { setChoix({ type: "dates", du, au }); setDates(false); }} onFermer={() => setDates(false)} />}
       {calculatrice && <Calculatrice onFermer={() => setCalculatrice(false)} />}
-      {vente && <FenetreVente vente={vente} fermee={!!cloture} onImprimer={onImprimerVente} onAnnuler={onAnnuler} onFermer={() => setNumero(null)} />}
+      {vente && <FenetreVente vente={vente} fermee={!!clotures[cleJour(vente.date)]} onImprimer={onImprimerVente} onAnnuler={onAnnuler} onFermer={() => setNumero(null)} />}
     </section>
   );
 }
@@ -241,8 +252,8 @@ export function ImpressionRapport({ titre, r, fond, tiroir, attendu, ecart, clot
   const rangees = [
     ["Transactions", r.nb], ["Ventes avant taxes", argent(r.sousTotal)], ["TPS", argent(r.tps)], ["TVQ", argent(r.tvq)], ["Arrondi", argent(r.arrondi)],
     ["Total encaissé", argent(r.total)], ["Rabais accordés", argent(r.rabais)], [`Annulées (${r.nbAnnulees})`, argent(r.annule)],
-    ["Fond de caisse", argent(fond)], ["Attendu", argent(attendu)],
-    ...(ecart === null ? [] : [["Compté", argent(tiroir.compte)], ["Écart", argent(ecart)]]),
+    ...(fond === undefined ? [] : [["Fond de caisse", argent(fond)], ["Attendu", argent(attendu)]]),
+    ...(ecart === undefined || ecart === null ? [] : [["Compté", argent(tiroir.compte)], ["Écart", argent(ecart)]]),
     ...(cloture ? [["Fermée par", cloture.par]] : []),
   ];
   return (

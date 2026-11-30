@@ -11,6 +11,8 @@ import { ListeChoix } from "./variantes";
 
 const DUREE = 800;
 const COURBE = "cubic-bezier(.5,0,0,1)";
+const DUREE_SORTIE = 420;
+const COURBE_SORTIE = "cubic-bezier(.3,0,.2,1)";
 
 export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onNouveauRabais, onValider, onRetirer, onFermer }) {
   const [brouillon, setBrouillon] = useState(() => ligne || {
@@ -34,24 +36,24 @@ export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onNou
   }
   const PLEIN = "inset(0px 0px 0px 0px round 0px)";
 
-  function animer(sens) {
-    const forme = [{ clipPath: depart() }, { clipPath: PLEIN }];
-    const voile = [{ opacity: 0 }, { opacity: 1, offset: 0.55 }, { opacity: 1 }];
-    const options = { duration: DUREE, easing: COURBE, fill: "both", direction: sens };
-    const a = page.current.animate(forme, options);
+  function animer(forme, voile, options) {
     for (const enfant of page.current.children) enfant.animate(voile, options);
-    return a;
+    return page.current.animate(forme, options);
   }
 
   useLayoutEffect(() => {
-    animer("normal");
+    animer([{ clipPath: depart() }, { clipPath: PLEIN }], [{ opacity: 0 }, { opacity: 1, offset: 0.55 }, { opacity: 1 }],
+      { duration: DUREE, easing: COURBE, fill: "both" });
     return () => page.current?.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   }, []);
 
+  // La fermeture a sa propre animation (l'ouverture jouée à l'envers démarre trop lentement) et finit en fondu sur la case.
   function sortir(ensuite) {
     if (enFermeture.current) return;
     enFermeture.current = true;
-    animer("reverse").onfinish = ensuite;
+    animer([{ clipPath: PLEIN, opacity: 1 }, { opacity: 1, offset: 0.6 }, { clipPath: depart(), opacity: 0 }],
+      [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }],
+      { duration: DUREE_SORTIE, easing: COURBE_SORTIE, fill: "forwards" }).onfinish = ensuite;
   }
 
   const couleur = CATEGORIES.find((c) => c.id === produit.cat)?.couleur || "#9a9aa8";

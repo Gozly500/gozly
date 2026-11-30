@@ -3,7 +3,7 @@
 // Prototype de caisse (local, non commité) : tout reste dans le navigateur de l'appareil (localStorage). Les montants sont en cents.
 import { useEffect, useMemo, useState } from "react";
 import {
-  IconImprimante, IconLoupe, IconPlus, IconX, IconPaniers, IconCrochet, IconMaison, IconEngrenage, IconDocument, IconBoite,
+  IconImprimante, IconLoupe, IconPlus, IconX, IconPaniers, IconCrochet, IconMaison, IconEngrenage, IconDocument, IconBoite, IconCategorie,
 } from "@/components/icons/Pictogrammes";
 import { Pave, ajouterChiffre, argent, calculer, kilos, montantLigne, titreExtras, titreRabais, retirerChiffre } from "./outils";
 import { Ligne, MenuPanier } from "./panier";
@@ -12,9 +12,11 @@ import { publierEcranClient } from "./ecran-client";
 import { FenetreRabais } from "./rabais";
 import { FenetreNom, FenetrePaniers } from "./paniers";
 import { Fenetre } from "./fenetre";
-import { ACCUEIL_DEPART, CATEGORIES, COMMANDES, PRODUITS, RABAIS_DEPART } from "./donnees";
+import { ACCUEIL_DEPART, CATEGORIES, COMMANDES, ETABLISSEMENT_DEPART, PRODUITS, RABAIS_DEPART } from "./donnees";
 import { Accueil, Tuile, lireCase } from "./accueil";
 import { Parametres } from "./parametres";
+import { Catalogue } from "./catalogue";
+import { Connexion } from "./connexion";
 import { FenetreArgent, ImpressionRapport, Rapport, cleJour } from "./rapport";
 import { FenetreNip } from "./nip";
 import { COMMERCE_DEPART, Recu } from "./recu";
@@ -38,6 +40,8 @@ const CLE_TAILLE = "gozly-caisse-taille";
 const CLE_THEME = "gozly-caisse-theme";
 const CLE_OUVERTE = "gozly-caisse-ouverte";
 const CLE_ACCENT = "gozly-caisse-couleur";
+const CLE_ETABLISSEMENT = "gozly-caisse-etablissement";
+const CLE_CONNECTE = "gozly-caisse-connecte";
 
 // Saisie d'un nombre entier au pavé (grammes ou cents).
 function useSaisie() {
@@ -111,6 +115,8 @@ export default function ApercuCaisse() {
   const [theme, setTheme] = useState("sombre"); // sombre | clair
   const [accent, setAccent] = useState("gozly"); // la couleur de surbrillance
   const [ouverte, setOuverte] = useState(null); // la caisse, après une première fermeture ou ouverture
+  const [connecte, setConnecte] = useState(null); // au compte Gozly ; null le temps de le lire
+  const [etablissement, setEtablissement] = useState(ETABLISSEMENT_DEPART); // l’entreprise et la succursale de la caisse
   const [recherche, setRecherche] = useState("");
   const [panier, setPanier] = useState([]);
   const [rabais, setRabais] = useState(null);
@@ -143,7 +149,9 @@ export default function ApercuCaisse() {
   }, [panier.length]);
 
   useEffect(() => {
+    try { setConnecte(JSON.parse(localStorage.getItem(CLE_CONNECTE)) === true); } catch { setConnecte(false); }
     try { setFond(JSON.parse(localStorage.getItem(CLE_FOND)) || 0); } catch {}
+    try { setEtablissement(JSON.parse(localStorage.getItem(CLE_ETABLISSEMENT)) || ETABLISSEMENT_DEPART); } catch {}
     try { setOuverte(JSON.parse(localStorage.getItem(CLE_OUVERTE))); } catch {}
     try { setAccent(JSON.parse(localStorage.getItem(CLE_ACCENT)) || "gozly"); } catch {}
     try { setTheme(JSON.parse(localStorage.getItem(CLE_THEME)) || "sombre"); } catch {}
@@ -291,19 +299,30 @@ export default function ApercuCaisse() {
     setFenetre({ type: "fin", vente });
   }
 
+  if (!connecte) {
+    return (
+      <div className={`cs-page taille-${taille} ${theme} accent-${accent}`}>
+        {connecte === false && <Connexion onConnecte={() => { setPage("accueil"); garder(CLE_CONNECTE, setConnecte)(true); }} />}
+      </div>
+    );
+  }
+
   return (
     <div className={`cs-page taille-${taille} ${theme} accent-${accent}`}>
       <nav className="cs-nav">
         <button className={page === "accueil" ? "actif" : ""} onClick={() => setPage("accueil")}><IconMaison className="gozly-icon" /> Accueil</button>
         <button className={page === "produits" ? "actif" : ""} onClick={() => setPage("produits")}><IconBoite className="gozly-icon" /> Produits</button>
+        <button className={page === "catalogue" ? "actif" : ""} onClick={() => setPage("catalogue")}><IconCategorie className="gozly-icon" /> Catalogue</button>
         <button className={page === "rapport" ? "actif" : ""} onClick={() => setPage("rapport")}><IconDocument className="gozly-icon" /> Rapport</button>
         <button className={"bas" + (page === "parametres" ? " actif" : "")} onClick={() => setPage("parametres")}><IconEngrenage className="gozly-icon" /> Paramètres</button>
       </nav>
       {page === "rapport" ? (
         <Rapport ventes={ventes} ouverte={!caisseFermee} onFermee={() => garder(CLE_OUVERTE, setOuverte)(false)} onOuvrir={() => setFenetre({ type: "ouvrir" })} clotures={clotures} onClotures={garder(CLE_CLOTURES, setClotures)} fondDefaut={fond} tiroirs={tiroirs} onTiroirs={garder(CLE_TIROIRS, setTiroirs)} onAnnuler={annulerVente}
           onImprimerVente={(v) => setAImprimer({ ...v })} onImprimerRapport={(rapport) => setAImprimer({ rapport })} />
+      ) : page === "catalogue" ? (
+        <Catalogue favoris={favoris} onFavoris={enregistrerFavoris} onNouveauRabais={() => setNouveauRabais(true)} />
       ) : page === "parametres" ? (
-        <Parametres accent={accent} onAccent={garder(CLE_ACCENT, setAccent)} theme={theme} onTheme={garder(CLE_THEME, setTheme)} taille={taille} onTaille={garder(CLE_TAILLE, setTaille)} commerce={commerce} onCommerce={garder(CLE_COMMERCE, setCommerce)} gestion={gestion} onGestion={garder(CLE_GESTION, setGestion)} fond={fond} onFond={garder(CLE_FOND, setFond)} cases={cases} onCases={garder(CLE_ACCUEIL, setCases)} favoris={favoris} onNouveauRabais={() => setNouveauRabais(true)}
+        <Parametres onDeconnecter={() => { setFenetre(null); garder(CLE_CONNECTE, setConnecte)(false); }} etablissement={etablissement} onEtablissement={garder(CLE_ETABLISSEMENT, setEtablissement)} accent={accent} onAccent={garder(CLE_ACCENT, setAccent)} theme={theme} onTheme={garder(CLE_THEME, setTheme)} taille={taille} onTaille={garder(CLE_TAILLE, setTaille)} commerce={commerce} onCommerce={garder(CLE_COMMERCE, setCommerce)} gestion={gestion} onGestion={garder(CLE_GESTION, setGestion)} fond={fond} onFond={garder(CLE_FOND, setFond)} cases={cases} onCases={garder(CLE_ACCUEIL, setCases)} favoris={favoris} onNouveauRabais={() => setNouveauRabais(true)}
           appareils={appareils} onAppareils={garder(CLE_APPAREILS, setAppareils)} />
       ) : (
       <>

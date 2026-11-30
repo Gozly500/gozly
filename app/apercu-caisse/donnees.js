@@ -83,3 +83,10 @@ export const IMPRIMANTES = [
 ];
 export const SCANNERS = [{ id: "scan1", nom: "Lecteur de code-barres (exemple)" }];
 export const LECTEURS = [{ id: "lec1", nom: "Lecteur de carte (exemple)" }];
+
+// Entreprises et succursales fictives (viendront du compte Gozly).
+export const ENTREPRISES = [
+  { id: "epicerie", nom: "Épicerie Démo", succursales: [{ id: "centre", nom: "Centre-ville" }, { id: "nord", nom: "Secteur nord" }] },
+  { id: "cafe", nom: "Café Exemple", succursales: [{ id: "gare", nom: "La gare" }] },
+];
+export const ETABLISSEMENT_DEPART = { entreprise: "epicerie", succursale: "centre" };

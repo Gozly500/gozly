@@ -5,7 +5,7 @@ import { useState } from "react";
 import { IconCrochet, IconImprimante, IconCarte, IconLoupe, IconPlus } from "@/components/icons/Pictogrammes";
 import { argent } from "./outils";
 import { FenetreArgent } from "./rapport";
-import { CATEGORIES, IMPRIMANTES, LECTEURS, PRODUITS, SCANNERS, TAILLES, COULEURS } from "./donnees";
+import { CATEGORIES, ENTREPRISES, IMPRIMANTES, LECTEURS, PRODUITS, SCANNERS, TAILLES, COULEURS } from "./donnees";
 import { Tuile, lireCase } from "./accueil";
 import { Maquette } from "./maquette";
 import { SelecteurPage } from "./selecteur";
@@ -60,21 +60,38 @@ function ListeAppareils({ titre, Icone, appareils, choisi, onChoisir }) {
   );
 }
 
-const ONGLETS = [["perso", "Personnalisation"], ["caisse", "Caisse"], ["recu", "Reçu"], ["gestion", "Gestion"], ["appareils", "Appareils"]];
+// Un seul choix possible, toujours un de coché.
+function ListeChoisir({ titre, choix, choisi, onChoisir }) {
+  return (
+    <div className="cs-appareils">
+      <h2>{titre}</h2>
+      {choix.map((c) => (
+        <button key={c.id} className={"cs-appareil" + (choisi === c.id ? " choisi" : "")} aria-pressed={choisi === c.id} onClick={() => onChoisir(c.id)}>
+          <span>{c.nom}</span>
+          {choisi === c.id && <IconCrochet className="gozly-icon cs-coche" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const ONGLETS = [["perso", "Personnalisation"], ["caisse", "Caisse"], ["recu", "Reçu"], ["gestion", "Gestion"], ["appareils", "Appareils"], ["entreprise", "Entreprise"]];
 
 const THEMES = [["sombre", "Sombre"], ["clair", "Clair"]];
 
-export function Parametres({ accent, onAccent, theme, onTheme, taille, onTaille, commerce, onCommerce, fond, onFond, gestion, onGestion, cases, onCases, favoris, onNouveauRabais, appareils, onAppareils }) {
+export function Parametres({ onDeconnecter, etablissement, onEtablissement, accent, onAccent, theme, onTheme, taille, onTaille, commerce, onCommerce, fond, onFond, gestion, onGestion, cases, onCases, favoris, onNouveauRabais, appareils, onAppareils }) {
   const [onglet, setOnglet] = useState("perso");
   const [edition, setEdition] = useState(null); // le numéro de la case à remplir
   const [saisieFond, setSaisieFond] = useState(false);
   const [champ, setChamp] = useState(null); // le texte du reçu en cours de saisie
+  const [aDeconnecter, setADeconnecter] = useState(false);
+  const entreprise = ENTREPRISES.find((e) => e.id === etablissement.entreprise) || ENTREPRISES[0];
 
   return (
     <section className="cs-parametres">
       <div className="cs-parametres-tete">
         <h1>Paramètres</h1>
-        <SelecteurPage options={ONGLETS} valeur={onglet} onChoisir={setOnglet} />
+        <SelecteurPage options={ONGLETS} valeur={onglet} onChoisir={(o) => { setOnglet(o); setADeconnecter(false); }} />
       </div>
       {onglet === "perso" ? (
         <div key="perso" className="cs-editeur">
@@ -122,6 +139,16 @@ export function Parametres({ accent, onAccent, theme, onTheme, taille, onTaille,
           <button className="cs-appareil" role="switch" aria-checked={!!gestion.auth} onClick={() => onGestion({ ...gestion, auth: !gestion.auth })}>
             <span>Authentification des employés</span>
             <i className={"cs-interrupteur" + (gestion.auth ? " actif" : "")} />
+          </button>
+        </div>
+      ) : onglet === "entreprise" ? (
+        <div key="entreprise" className="cs-editeur">
+          <ListeChoisir titre="Entreprise" choix={ENTREPRISES} choisi={entreprise.id}
+            onChoisir={(id) => { if (id !== entreprise.id) onEtablissement({ entreprise: id, succursale: ENTREPRISES.find((e) => e.id === id).succursales[0].id }); }} />
+          <ListeChoisir key={entreprise.id} titre="Succursale" choix={entreprise.succursales} choisi={etablissement.succursale}
+            onChoisir={(succursale) => onEtablissement({ entreprise: entreprise.id, succursale })} />
+          <button className="cs-deconnexion" onClick={() => (aDeconnecter ? onDeconnecter() : setADeconnecter(true))}>
+            {aDeconnecter ? "Confirmer la déconnexion" : "Se déconnecter"}
           </button>
         </div>
       ) : (
