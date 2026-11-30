@@ -5,18 +5,22 @@ import { useEffect, useMemo, useState } from "react";
 import {
   IconImprimante, IconLoupe, IconPlus, IconX, IconPaniers, IconCrochet, IconMaison, IconEngrenage, IconDocument, IconBoite, IconCategorie,
 } from "@/components/icons/Pictogrammes";
-import { Pave, ajouterChiffre, argent, calculer, kilos, montantLigne, titreExtras, titreRabais, retirerChiffre } from "./outils";
+import { Pave, ajouterChiffre, argent, calculer, correspond, kilos, modeDe, montantLigne, titreExtras, titreRabais, retirerChiffre } from "./outils";
 import { Ligne, MenuPanier } from "./panier";
 import { PageProduit } from "./page-produit";
 import { publierEcranClient } from "./ecran-client";
 import { FenetreRabais } from "./rabais";
 import { FenetreNom, FenetrePaniers } from "./paniers";
-import { Fenetre } from "./fenetre";
-import { ACCUEIL_DEPART, CATEGORIES, COMMANDES, ETABLISSEMENT_DEPART, PRODUITS, RABAIS_DEPART } from "./donnees";
+import { EnPage, Fenetre } from "./fenetre";
+import { ACCUEIL_DEPART, CARTES_CADEAUX, CATEGORIES, COMMANDES, ETABLISSEMENT_DEPART, LECTEURS, PRODUITS, RABAIS_DEPART, remplacerProduits } from "./donnees";
 import { Accueil, Tuile, lireCase } from "./accueil";
 import { Parametres } from "./parametres";
 import { Catalogue } from "./catalogue";
 import { Connexion } from "./connexion";
+import { useLecteur } from "./lecteur";
+import { PageEditionProduit } from "./produits";
+import { ClavierComptant } from "./billets";
+import { FenetreCadeau, FenetreCarte, FenetreModes } from "./paiement";
 import { FenetreArgent, ImpressionRapport, Rapport, cleJour } from "./rapport";
 import { FenetreNip } from "./nip";
 import { COMMERCE_DEPART, Recu } from "./recu";
@@ -42,6 +46,8 @@ const CLE_OUVERTE = "gozly-caisse-ouverte";
 const CLE_ACCENT = "gozly-caisse-couleur";
 const CLE_ETABLISSEMENT = "gozly-caisse-etablissement";
 const CLE_CONNECTE = "gozly-caisse-connecte";
+const CLE_CADEAUX = "gozly-caisse-cartes-cadeaux";
+const CLE_PRODUITS = "gozly-caisse-produits";
 
 // Saisie d'un nombre entier au pavé (grammes ou cents).
 function useSaisie() {
@@ -91,7 +97,7 @@ function FenetrePaiement({ du, onSaisie, onPayer, onFermer }) {
           </div>
         </div>
         <div>
-          <Pave onChiffre={s.chiffre} onEfface={s.efface} />
+          <ClavierComptant onChiffre={s.chiffre} onEfface={s.efface} onAjouter={(m) => s.fixer((n) => Math.min(9999999, n + m))} onVider={() => s.fixer(0)} />
           <button className="cs-gros" disabled={monnaie < 0} onClick={() => onPayer(s.valeur)}>Terminer</button>
         </div>
       </div>
@@ -118,6 +124,7 @@ export default function ApercuCaisse() {
   const [connecte, setConnecte] = useState(null); // au compte Gozly ; null le temps de le lire
   const [etablissement, setEtablissement] = useState(ETABLISSEMENT_DEPART); // l’entreprise et la succursale de la caisse
   const [recherche, setRecherche] = useState("");
+  const [, setProduits] = useState(null); // redessine la caisse quand le catalogue change
   const [panier, setPanier] = useState([]);
   const [rabais, setRabais] = useState(null);
   const [favoris, setFavoris] = useState(RABAIS_DEPART);
@@ -129,6 +136,7 @@ export default function ApercuCaisse() {
   const [paniers, setPaniers] = useState([]);
   const [nomPanier, setNomPanier] = useState("");
   const [nouveauRabais, setNouveauRabais] = useState(false);
+  const [creation, setCreation] = useState(null); // le code-barres du produit à créer après un scan inconnu
 
   function enregistrerPaniers(liste) {
     setPaniers(liste);
@@ -150,7 +158,12 @@ export default function ApercuCaisse() {
 
   useEffect(() => {
     try { setConnecte(JSON.parse(localStorage.getItem(CLE_CONNECTE)) === true); } catch { setConnecte(false); }
+    try {
+      const liste = JSON.parse(localStorage.getItem(CLE_PRODUITS));
+      if (liste) { remplacerProduits(liste); setProduits(liste); }
+    } catch {}
     try { setFond(JSON.parse(localStorage.getItem(CLE_FOND)) || 0); } catch {}
+    try { setSoldes(JSON.parse(localStorage.getItem(CLE_CADEAUX)) || CARTES_CADEAUX); } catch {}
     try { setEtablissement(JSON.parse(localStorage.getItem(CLE_ETABLISSEMENT)) || ETABLISSEMENT_DEPART); } catch {}
     try { setOuverte(JSON.parse(localStorage.getItem(CLE_OUVERTE))); } catch {}
     try { setAccent(JSON.parse(localStorage.getItem(CLE_ACCENT)) || "gozly"); } catch {}
@@ -167,6 +180,11 @@ export default function ApercuCaisse() {
     try { setPaniers(JSON.parse(localStorage.getItem(CLE_PANIERS)) || []); } catch {}
     try { setFavoris(JSON.parse(localStorage.getItem(CLE_RABAIS)) || RABAIS_DEPART); } catch {}
   }, []);
+
+  function enregistrerProduits(liste) {
+    remplacerProduits(liste);
+    garder(CLE_PRODUITS, setProduits)(liste);
+  }
 
   function enregistrerFavoris(liste) {
     setFavoris(liste);
@@ -187,19 +205,27 @@ export default function ApercuCaisse() {
 
   const totaux = useMemo(() => calculer(panier, rabais), [panier, rabais]);
   const [recu, setRecu] = useState(0); // l'argent tapé pendant le paiement
+  const [soldes, setSoldes] = useState(CARTES_CADEAUX); // les cartes-cadeaux
 
   // Le deuxième écran suit la caisse : panier, paiement, puis remerciement.
   useEffect(() => {
     if (fenetre?.type === "fin") publierEcranClient({ vue: "merci", theme, accent, commerce, monnaie: fenetre.vente.recu - fenetre.vente.comptant });
-    else publierEcranClient({ vue: fenetre?.type === "paiement" ? "paiement" : "panier", theme, accent, commerce, panier, totaux, recu });
+    else {
+      const enPaiement = ["mode", "paiement", "carte", "cadeau"].includes(fenetre?.type);
+      // La carte et la carte-cadeau paient le total exact ; le comptant est arrondi.
+      const du = ["carte", "cadeau"].includes(fenetre?.type) ? totaux.total : totaux.comptant;
+      publierEcranClient({ vue: enPaiement ? "paiement" : "panier", theme, accent, commerce, panier, totaux, du, recu: fenetre?.type === "paiement" ? recu : 0 });
+    }
   }, [panier, totaux, fenetre, recu, commerce, theme, accent]);
-  const trouves = recherche ? PRODUITS.filter((p) => p.nom.toLowerCase().includes(recherche.toLowerCase())) : [];
+  const trouves = recherche ? PRODUITS.filter((p) => correspond(p, recherche)) : [];
   // La page Produits : tout le catalogue, filtré par catégorie (la recherche passe par-dessus).
   const catalogue = recherche ? trouves : PRODUITS.filter((p) => categorie === "tout" || p.cat === categorie);
   // Une commande déjà dans un panier (en cours ou de côté) ne se propose pas une deuxième fois.
   const commandes = COMMANDES.filter((c) => !terminees.includes(c.id) && c.id !== commandeId && !paniers.some((p) => p.commandeId === c.id));
 
   const fermer = () => setFenetre(null);
+  // La carte demande un terminal connecté (Paramètres > Appareils).
+  const modes = ["comptant", appareils.lecteur && "carte", gestion.cadeaux && "cadeau"].filter(Boolean);
 
   function appliquerRabais(r) {
     setRabais((actuel) => (actuel?.id === r.id ? null : r));
@@ -216,6 +242,8 @@ export default function ApercuCaisse() {
   function annulerVente(numero) {
     const vente = ventes.find((v) => v.numero === numero);
     enregistrer(ventes.map((v) => (v.numero === numero ? { ...v, annulee: true } : v)));
+    // L'argent d'une carte-cadeau retourne sur la carte.
+    if (vente && modeDe(vente) === "cadeau") garder(CLE_CADEAUX, setSoldes)({ ...soldes, [vente.carte]: soldes[vente.carte] + vente.comptant });
     // La commande d'une vente annulée redevient à faire.
     if (vente?.commandeId) garder(CLE_COMMANDES, setTerminees)(terminees.filter((id) => id !== vente.commandeId));
   }
@@ -244,6 +272,14 @@ export default function ApercuCaisse() {
   }
 
   useEffect(() => setFiche(null), [page]);
+
+  // Un article scanné s'ajoute au panier ; s'il est inconnu, la caisse propose de le créer.
+  useLecteur((code) => {
+    setRecherche(""); // le code s'est aussi tapé dans la recherche si elle avait le focus
+    const p = PRODUITS.find((x) => x.code === code);
+    if (p) toucher(p, null);
+    else setFenetre({ type: "inconnu", code });
+  }, !!connecte && (page === "accueil" || page === "produits") && !fenetre && !fiche && !creation && !nouveauRabais);
 
   const retirer = (cle) => setPanier((liste) => liste.filter((l) => l.cle !== cle));
 
@@ -288,15 +324,29 @@ export default function ApercuCaisse() {
   function encaisser() {
     if (caisseFermee) return setFenetre({ type: "ouvrir" });
     setRecu(0);
-    setFenetre({ type: gestion.auth ? "nip" : "paiement" });
+    if (gestion.auth) setFenetre({ type: "nip" });
+    else choisirPaiement(null);
   }
 
-  function payer(recu) {
-    const vente = { numero: (ventes.at(-1)?.numero || 0) + 1, date: new Date().toISOString(), lignes: panier, recu, ...totaux, commandeId, client: commandeId ? nomPanier : null, employe: fenetre.employe || null };
+  // Sans carte-cadeau ni terminal, il n'y a que le comptant : rien à demander.
+  function choisirPaiement(employe) {
+    setFenetre({ type: modes.length > 1 ? "mode" : "paiement", employe });
+  }
+
+  function payer(recu, mode = "comptant", extra = {}) {
+    // « comptant » est le montant encaissé, peu importe le mode.
+    const encaisse = mode === "comptant" ? {} : { comptant: totaux.total };
+    const vente = { numero: (ventes.at(-1)?.numero || 0) + 1, date: new Date().toISOString(), lignes: panier, recu, ...totaux, ...encaisse, mode, ...extra, commandeId, client: commandeId ? nomPanier : null, employe: fenetre.employe || null };
     enregistrer([...ventes, vente]);
     if (commandeId) garder(CLE_COMMANDES, setTerminees)([...terminees, commandeId]);
     vider();
     setFenetre({ type: "fin", vente });
+  }
+
+  function payerCadeau(numero) {
+    const reste = soldes[numero] - totaux.total;
+    garder(CLE_CADEAUX, setSoldes)({ ...soldes, [numero]: reste });
+    payer(totaux.total, "cadeau", { carte: numero, solde: reste });
   }
 
   if (!connecte) {
@@ -320,7 +370,7 @@ export default function ApercuCaisse() {
         <Rapport ventes={ventes} ouverte={!caisseFermee} onFermee={() => garder(CLE_OUVERTE, setOuverte)(false)} onOuvrir={() => setFenetre({ type: "ouvrir" })} clotures={clotures} onClotures={garder(CLE_CLOTURES, setClotures)} fondDefaut={fond} tiroirs={tiroirs} onTiroirs={garder(CLE_TIROIRS, setTiroirs)} onAnnuler={annulerVente}
           onImprimerVente={(v) => setAImprimer({ ...v })} onImprimerRapport={(rapport) => setAImprimer({ rapport })} />
       ) : page === "catalogue" ? (
-        <Catalogue favoris={favoris} onFavoris={enregistrerFavoris} onNouveauRabais={() => setNouveauRabais(true)} />
+        <Catalogue onProduits={enregistrerProduits} favoris={favoris} onFavoris={enregistrerFavoris} onNouveauRabais={() => setNouveauRabais(true)} />
       ) : page === "parametres" ? (
         <Parametres onDeconnecter={() => { setFenetre(null); garder(CLE_CONNECTE, setConnecte)(false); }} etablissement={etablissement} onEtablissement={garder(CLE_ETABLISSEMENT, setEtablissement)} accent={accent} onAccent={garder(CLE_ACCENT, setAccent)} theme={theme} onTheme={garder(CLE_THEME, setTheme)} taille={taille} onTaille={garder(CLE_TAILLE, setTaille)} commerce={commerce} onCommerce={garder(CLE_COMMERCE, setCommerce)} gestion={gestion} onGestion={garder(CLE_GESTION, setGestion)} fond={fond} onFond={garder(CLE_FOND, setFond)} cases={cases} onCases={garder(CLE_ACCUEIL, setCases)} favoris={favoris} onNouveauRabais={() => setNouveauRabais(true)}
           appareils={appareils} onAppareils={garder(CLE_APPAREILS, setAppareils)} />
@@ -377,7 +427,7 @@ export default function ApercuCaisse() {
           <div className="cs-total"><span>TVQ</span><span>{argent(totaux.tvq)}</span></div>
           <div className="cs-total grand"><span>Total</span><span key={totaux.total}>{argent(totaux.total)}</span></div>
           <button className={"cs-gros" + (caisseFermee ? " ouvrir" : "")} disabled={!panier.length && !caisseFermee} onClick={encaisser}>
-            {caisseFermee ? "Ouvrir la caisse" : `Encaisser ${panier.length ? argent(totaux.comptant) : ""}`}
+            {caisseFermee ? "Ouvrir la caisse" : `Encaisser ${panier.length ? argent(modes.length > 1 ? totaux.total : totaux.comptant) : ""}`}
           </button>
         </div>
       </aside>
@@ -411,19 +461,44 @@ export default function ApercuCaisse() {
       {fenetre?.type === "depart" && (
         <FenetreArgent titre="Montant de départ" depart={fond} bouton="Ouvrir la caisse" classe="ouvrir" onFermer={fermer} onValider={(montant) => ouvrirCaisse(montant, fenetre.employe)} />
       )}
-      {fenetre?.type === "nip" && <FenetreNip titre="NIP" onFermer={fermer} onValide={(e) => setFenetre({ type: "paiement", employe: e.nom })} />}
+      <EnPage.Provider value={{
+        vente: fenetre?.type === "fin" ? fenetre.vente : { lignes: panier, ...totaux },
+        sansRetour: fenetre?.type === "fin",
+        // D'un mode de paiement, le retour ramène au choix s'il y en a un.
+        retour: ["paiement", "carte", "cadeau"].includes(fenetre?.type) && modes.length > 1 ? () => { setRecu(0); setFenetre({ type: "mode", employe: fenetre.employe }); } : null,
+      }}>
+      {fenetre?.type === "nip" && <FenetreNip titre="NIP" onFermer={fermer} onValide={(e) => choisirPaiement(e.nom)} />}
+      {fenetre?.type === "mode" && <FenetreModes modes={modes} totaux={totaux} onFermer={fermer} onChoisir={(m) => { setRecu(0); setFenetre({ type: m === "comptant" ? "paiement" : m, employe: fenetre.employe }); }} />}
+      {fenetre?.type === "cadeau" && <FenetreCadeau du={totaux.total} soldes={soldes} onFermer={fermer} onPayer={payerCadeau} />}
+      {fenetre?.type === "carte" && <FenetreCarte du={totaux.total} terminal={LECTEURS.find((l) => l.id === appareils.lecteur)?.nom} onFermer={fermer} onPayer={() => payer(totaux.total, "carte")} />}
       {fenetre?.type === "paiement" && <FenetrePaiement du={totaux.comptant} onSaisie={setRecu} onPayer={payer} onFermer={fermer} />}
       {fenetre?.type === "fin" && (
         <Fenetre titre={`Vente n° ${fenetre.vente.numero}`} onFermer={fermer}>
           <div className="cs-fin">
             <IconCrochet className="gozly-icon" />
-            <span>À rendre</span>
-            <strong>{argent(fenetre.vente.recu - fenetre.vente.comptant)}</strong>
+            <span>{modeDe(fenetre.vente) === "comptant" ? "À rendre" : "Payé"}</span>
+            <strong>{argent(modeDe(fenetre.vente) === "comptant" ? fenetre.vente.recu - fenetre.vente.comptant : fenetre.vente.comptant)}</strong>
+            {modeDe(fenetre.vente) === "cadeau" && <em>Solde de la carte : {argent(fenetre.vente.solde)}</em>}
             {fenetre.vente.client && <em>Commande de {fenetre.vente.client} terminée</em>}
           </div>
           <button className="cs-secondaire pleine" onClick={() => setAImprimer({ ...fenetre.vente })}><IconImprimante className="gozly-icon" /> Imprimer le reçu</button>
           <button className="cs-gros" onClick={fermer}>Nouvelle vente</button>
         </Fenetre>
+      )}
+      </EnPage.Provider>
+      {fenetre?.type === "inconnu" && (
+        <Fenetre titre="Article inconnu" onFermer={fermer}>
+          <div className="cs-ecran"><strong>{fenetre.code}</strong></div>
+          <div className="cs-actions">
+            <button className="cs-secondaire" onClick={fermer}>Annuler</button>
+            <button className="cs-gros" onClick={() => { setCreation(fenetre.code); fermer(); }}>Créer l'article</button>
+          </div>
+        </Fenetre>
+      )}
+      {creation && (
+        <PageEditionProduit produit={{ code: creation }} onFermer={() => setCreation(null)}
+          // Créé à la suite d'un scan : il va tout de suite dans le panier.
+          onValider={(p) => { enregistrerProduits([...PRODUITS, p]); setCreation(null); toucher(p, null); }} />
       )}
       {nouveauRabais && (
         <FenetreRabais onFermer={() => setNouveauRabais(false)} onAjouter={(r) => { enregistrerFavoris([...favoris, r]); setNouveauRabais(false); }} />

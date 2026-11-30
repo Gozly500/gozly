@@ -8,8 +8,9 @@ import { Fenetre } from "./fenetre";
 import { ClavierTexte } from "./paniers";
 
 export function lignesDeCommande(commande) {
-  return commande.articles.map(([id, n], i) => {
+  return commande.articles.flatMap(([id, n], i) => {
     const p = PRODUITS.find((x) => x.id === id);
+    if (!p) return []; // retiré du catalogue depuis la commande
     return { ...p, cle: `${commande.id}-${i}-${Date.now()}`, qte: p.kg ? 1 : n, grammes: p.kg ? n : undefined };
   });
 }

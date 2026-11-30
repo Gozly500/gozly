@@ -9,7 +9,7 @@ import { rebondir } from "./rebond";
 
 const APPUI_LONG = 450;
 
-const couleurCategorie = (id) => CATEGORIES.find((c) => c.id === id)?.couleur;
+const couleurCategorie = (id) => CATEGORIES.find((c) => c.id === id)?.couleur || "#9a9aa8"; // gris : non catégorisé
 
 // Ce qu'une case affiche ; null si elle est vide (ou si son rabais a été retiré).
 export function lireCase(item, favoris) {
@@ -26,6 +26,10 @@ export function lireCase(item, favoris) {
   const r = favoris.find((x) => x.id === item.id);
   return r && { type: "rabais", objet: r, nom: r.nom, detail: `Rabais ${nomRabais(r)}`, couleur: "#4fd8a0" };
 }
+
+// Sur l'accueil, la couleur dit la sorte de case (ailleurs, un produit prend la couleur de sa catégorie).
+const COULEURS_ACCUEIL = { produit: "#3f7de8", categorie: "#f29a3f", rabais: "#35c27f" };
+export const pourAccueil = (contenu) => contenu && { ...contenu, couleur: COULEURS_ACCUEIL[contenu.type] };
 
 export function Tuile({ contenu, actif, rang, onClick, onLong }) {
   const long = useRef(false);
@@ -110,7 +114,7 @@ export function Accueil({ cases, favoris, rabais, page, onPage, onProduit, onLon
         <button className="cs-retour" onClick={() => setOuverte(null)}><IconFlecheGauche className="gozly-icon" /> {c.nom}</button>
         <div className="cs-grille">
           {PRODUITS.filter((p) => p.cat === ouverte).map((p, i) => (
-            <Tuile key={p.id} rang={i} contenu={lireCase({ type: "produit", id: p.id }, favoris)} onClick={(e) => onProduit(p, e.currentTarget)} onLong={(el) => onLong(p, el)} />
+            <Tuile key={p.id} rang={i} contenu={pourAccueil(lireCase({ type: "produit", id: p.id }, favoris))} onClick={(e) => onProduit(p, e.currentTarget)} onLong={(el) => onLong(p, el)} />
           ))}
         </div>
       </div>
@@ -131,7 +135,7 @@ export function Accueil({ cases, favoris, rabais, page, onPage, onProduit, onLon
           {Array.from({ length: NB_PAGES }, (_, p) => (
             <div key={p} className="cs-neuf" inert={p === page ? undefined : ""}>
               {cases.slice(p * PAR_PAGE, (p + 1) * PAR_PAGE).map((item, i) => {
-                const contenu = lireCase(item, favoris);
+                const contenu = pourAccueil(lireCase(item, favoris));
                 return contenu ? (
                   <Tuile key={i} rang={i} contenu={contenu} actif={contenu.type === "rabais" && rabais?.id === item.id} onClick={(e) => choisir(contenu, e.currentTarget)}
                     onLong={contenu.type === "produit" ? (el) => onLong(contenu.objet, el) : undefined} />

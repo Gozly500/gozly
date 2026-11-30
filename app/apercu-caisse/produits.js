@@ -1,103 +1,124 @@
 "use client";
 
-// Pas affiché dans la caisse : gardé pour le tableau de bord.
-// Création et modification des produits : prix fixe, ou variable (au poids ou au montant).
+// Création et modification d'un produit : prix fixe ou variable (au poids ou au montant). Les prix des variantes et des
+// extras déjà là se changent aussi. Une fois la caisse branchée, ça passera par l'inventaire Gozly.
 import { useState } from "react";
-import { IconCorbeille, IconCrayon, IconPlus } from "@/components/icons/Pictogrammes";
-import { Pave, ajouterChiffre, argent, prixAffiche, retirerChiffre } from "./outils";
-import { Fenetre } from "./fenetre";
+import { IconCorbeille, IconFlecheGauche } from "@/components/icons/Pictogrammes";
+import { Pave, ajouterChiffre, argent, retirerChiffre } from "./outils";
+import { CATEGORIES, PRODUITS } from "./donnees";
+import { ClavierTexte } from "./paniers";
+import { useLecteur } from "./lecteur";
+import { SelecteurPage } from "./selecteur";
 
-function Formulaire({ produit, categories, onValider, onSupprimer }) {
-  const [nom, setNom] = useState(produit.nom || "");
-  const [cat, setCat] = useState(produit.cat || categories[0].id);
-  const [variable, setVariable] = useState(!!(produit.kg || produit.montant));
-  const [unite, setUnite] = useState(produit.montant ? "montant" : "poids");
-  const [prix, setPrix] = useState(produit.prix || 0);
-  const [taxe, setTaxe] = useState(!!produit.taxe);
-  const [clavier, setClavier] = useState(false);
+// Les champs écrits au clavier : [titre, sorte de clavier, longueur].
+const TEXTES = { nom: ["Nom du produit", "texte", 60], sku: ["SKU", "texte", 30], code: ["Code-barres", "entier", 14] };
+
+// La catégorie est facultative ; le sélecteur a besoin d'une clé pour « aucune ».
+const CHOIX_CATEGORIES = [["aucune", "Non catégorisé"], ...CATEGORIES.map((c) => [c.id, c.nom])];
+
+export function PageEditionProduit({ produit, onValider, onSupprimer, onFermer }) {
+  const [p, setP] = useState(() => ({ cat: "", nom: "", prix: 0, taxe: false, ...produit }));
+  // Le champ en cours de saisie : "nom", "sku", "code", "prix", ["variantes", i] ou ["extras", i].
+  const [champ, setChamp] = useState(null);
   const [aConfirmer, setAConfirmer] = useState(false);
+  const changer = (x) => setP((avant) => ({ ...avant, ...x }));
+  // Scanner pendant que la fiche est ouverte remplit son code-barres.
+  useLecteur((code) => { changer({ code }); setChamp(null); }, true);
 
-  const auMontant = variable && unite === "montant";
-  const auPoids = variable && unite === "poids";
-  const valide = nom.trim() && (auMontant || prix > 0);
+  const variable = !!(p.kg || p.montant);
+  const auMontant = !!p.montant;
+  const liste = Array.isArray(champ) ? champ : null;
+  const prixSaisi = liste ? p[liste[0]][liste[1]].prix : p.prix;
+  // Deux produits ne peuvent pas partager un code-barres : le lecteur ne saurait pas lequel ajouter.
+  const double = p.code && PRODUITS.find((x) => x.id !== p.id && x.code === p.code);
+  const valide = !double && p.nom.trim() && (auMontant || (p.variantes ? p.variantes.every((v) => v.prix > 0) : p.prix > 0));
 
-  function valider() {
-    onValider({ id: produit.id || Date.now(), nom: nom.trim(), cat, taxe, prix: auMontant ? 0 : prix, kg: auPoids, montant: auMontant });
+  function saisir(calcul) {
+    if (!liste) return setP((x) => ({ ...x, prix: calcul(x.prix) }));
+    const [cle, i] = liste;
+    setP((x) => ({ ...x, [cle]: x[cle].map((e, j) => (j === i ? { ...e, prix: calcul(e.prix) } : e)) }));
   }
 
-  return (
-    <div className="cs-formulaire">
-      <input className="cs-saisie" value={nom} onChange={(e) => setNom(e.target.value)} onFocus={() => setClavier(false)} placeholder="Nom du produit" />
-      <div className="cs-puces">
-        {categories.map((c) => (
-          <button key={c.id} className={cat === c.id ? "actif" : ""} onClick={() => setCat(c.id)}>{c.nom}</button>
-        ))}
-      </div>
-      <div className="cs-choix">
-        <button className={!variable ? "actif" : ""} onClick={() => setVariable(false)}>Prix fixe</button>
-        <button className={variable ? "actif" : ""} onClick={() => setVariable(true)}>Prix variable</button>
-      </div>
-      {variable && (
-        <div className="cs-apparait-bloc">
-          <div className="cs-choix">
-            <button className={unite === "poids" ? "actif" : ""} onClick={() => setUnite("poids")}>Au poids</button>
-            <button className={unite === "montant" ? "actif" : ""} onClick={() => { setUnite("montant"); setClavier(false); }}>Au montant</button>
-          </div>
-        </div>
-      )}
-      {!auMontant && (
-        <button className={"cs-champ" + (clavier ? " actif" : "")} onClick={() => setClavier(!clavier)}>
-          {argent(prix)}{auPoids ? " / kg" : ""}
-        </button>
-      )}
-      <div className={"cs-depli" + (clavier ? " ouvert" : "")}>
-        <div>
-          <Pave onChiffre={(c) => setPrix((n) => ajouterChiffre(n, c))} onEfface={() => setPrix(retirerChiffre)} />
-        </div>
-      </div>
-      <div className="cs-choix">
-        <button className={taxe ? "actif" : ""} onClick={() => setTaxe(true)}>Taxable</button>
-        <button className={!taxe ? "actif" : ""} onClick={() => setTaxe(false)}>Non taxable</button>
-      </div>
-      <div className="cs-actions">
-        {onSupprimer && (aConfirmer ? (
-          <button className="cs-danger" onClick={onSupprimer}>Confirmer</button>
-        ) : (
-          <button className="cs-supprimer" onClick={() => setAConfirmer(true)} aria-label="Supprimer"><IconCorbeille className="gozly-icon" /></button>
-        ))}
-        <button className="cs-gros" disabled={!valide} onClick={valider}>Enregistrer</button>
-      </div>
+  const choisirMode = (kg, montant) => {
+    changer({ kg, montant, ...(montant ? { prix: 0 } : {}) });
+    if (montant) setChamp(null);
+  };
+
+  const pave = (
+    <div className="cs-apparait-bloc">
+      <div className="cs-ecran"><strong>{argent(prixSaisi || 0)}</strong></div>
+      <Pave onChiffre={(c) => saisir((n) => ajouterChiffre(n, c))} onEfface={() => saisir(retirerChiffre)} />
+      <button className="cs-gros cs-ok-prix" onClick={() => setChamp(null)}>OK</button>
     </div>
   );
-}
-
-export function FenetreProduits({ produits, categories, onEnregistrer, onFermer }) {
-  const [edition, setEdition] = useState(null); // null : la liste ; {} : un nouveau produit
 
   return (
-    <Fenetre titre={!edition ? "Produits" : edition.id ? "Modifier" : "Nouveau produit"} onFermer={edition ? () => setEdition(null) : onFermer}>
-      {edition ? (
-        <Formulaire produit={edition} categories={categories}
-          onValider={(p) => {
-            onEnregistrer(edition.id ? produits.map((x) => (x.id === p.id ? p : x)) : [...produits, p]);
-            setEdition(null);
-          }}
-          onSupprimer={edition.id ? () => { onEnregistrer(produits.filter((x) => x.id !== edition.id)); setEdition(null); } : null} />
+    <div className="cs-plein-produit">
+      <div className="cs-plein-tete">
+        {/* Pendant une saisie, le retour revient à la fiche. */}
+        <button className="cs-rond" onClick={champ ? () => setChamp(null) : onFermer} aria-label="Retour"><IconFlecheGauche className="gozly-icon" /></button>
+        <h2>{produit.id ? "Modifier le produit" : "Nouveau produit"}</h2>
+      </div>
+      {TEXTES[champ] ? (
+        <div key={champ} className="cs-produit-saisie large">
+          <ClavierTexte label={TEXTES[champ][0]} type={TEXTES[champ][1]} longueur={TEXTES[champ][2]} value={p[champ] || ""}
+            onChange={(v) => changer({ [champ]: v })} onOk={() => setChamp(null)} />
+          <button className="cs-gros" onClick={() => setChamp(null)}>OK</button>
+        </div>
+      ) : champ ? (
+        <div key="prix" className="cs-produit-saisie">{pave}</div>
       ) : (
-        <>
-          <div className="cs-liste-produits">
-            {produits.map((p) => (
-              <button key={p.id} className="cs-rangee" style={{ "--c": categories.find((c) => c.id === p.cat)?.couleur }} onClick={() => setEdition(p)}>
-                <i />
-                <span>{p.nom}</span>
-                <em>{prixAffiche(p)}</em>
-                <IconCrayon className="gozly-icon" />
-              </button>
-            ))}
+        <div key="fiche" className="cs-produit-fiche">
+          <div className="cs-produit-colonnes">
+            <div className="cs-carte cs-formulaire cs-carte-categorie">
+              <button className="cs-champ" onClick={() => setChamp("nom")}>{p.nom || <em>Nom du produit</em>}</button>
+              <h3>Catégorie</h3>
+              <SelecteurPage options={CHOIX_CATEGORIES} valeur={p.cat || "aucune"} onChoisir={(v) => changer({ cat: v === "aucune" ? "" : v })} />
+              <h3>Taxe</h3>
+              <div className="cs-choix">
+                <button className={p.taxe ? "actif" : ""} onClick={() => changer({ taxe: true })}>Taxable</button>
+                <button className={!p.taxe ? "actif" : ""} onClick={() => changer({ taxe: false })}>Non taxable</button>
+              </div>
+            </div>
+            <div className="cs-carte cs-formulaire">
+              {!p.variantes && (
+                <>
+                  <h3>Prix</h3>
+                  <div className="cs-choix">
+                    <button className={!variable ? "actif" : ""} onClick={() => choisirMode(false, false)}>Prix fixe</button>
+                    <button className={p.kg ? "actif" : ""} onClick={() => choisirMode(true, false)}>Au poids</button>
+                    <button className={auMontant ? "actif" : ""} onClick={() => choisirMode(false, true)}>Au montant</button>
+                  </div>
+                  {!auMontant && <button className="cs-champ" onClick={() => setChamp("prix")}>{argent(p.prix)}{p.kg ? " / kg" : ""}</button>}
+                </>
+              )}
+              {["sku", "code"].map((c) => (
+                <div key={c} className="cs-produit-code">
+                  <h3>{TEXTES[c][0]}</h3>
+                  <button className="cs-champ" onClick={() => setChamp(c)}>{p[c] || <em>Aucun</em>}</button>
+                </div>
+              ))}
+              {double && <div className="cs-ecart mauvais"><span>Code-barres déjà utilisé</span><strong>{double.nom}</strong></div>}
+              {[["variantes", "Variantes"], ["extras", "Extras"]].map(([cle, titre]) => p[cle] && (
+                <div key={cle} className="cs-prix-liste">
+                  <h3>{titre}</h3>
+                  {p[cle].map((e, i) => (
+                    <button key={e.nom} onClick={() => setChamp([cle, i])}><span>{e.nom}</span><strong>{argent(e.prix)}</strong></button>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
-          <button className="cs-gros" onClick={() => setEdition({})}><IconPlus className="gozly-icon" /> Nouveau produit</button>
-        </>
+          <div className="cs-actions">
+            {onSupprimer && (aConfirmer ? (
+              <button className="cs-danger" onClick={onSupprimer}>Confirmer</button>
+            ) : (
+              <button className="cs-supprimer" onClick={() => setAConfirmer(true)} aria-label="Supprimer"><IconCorbeille className="gozly-icon" /></button>
+            ))}
+            <button className="cs-gros" disabled={!valide} onClick={() => onValider({ ...p, id: p.id || Date.now(), nom: p.nom.trim() })}>Enregistrer</button>
+          </div>
+        </div>
       )}
-    </Fenetre>
+    </div>
   );
 }

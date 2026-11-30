@@ -99,7 +99,7 @@ export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onNou
         <div className="cs-fp-photo"><IconBoite className="gozly-icon" /></div>
         <div className="cs-fp-infos">
           <h2>{produit.nom}</h2>
-          <p>SKU : {produit.id ? `${(produit.cat || "art").slice(0, 3).toUpperCase()}-${String(produit.id).padStart(4, "0")}` : "—"}</p>
+          <p>SKU : {produit.sku || "—"}</p>
           <button className={"cs-fp-prix" + (champ === "prix" ? " actif" : "")} onClick={() => activer("prix")}>
             {produit.variantes && !brouillon.variante ? "Choisir une variante" : `${argent(brouillon.prix)} ${unite}`}
           </button>

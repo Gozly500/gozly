@@ -6,7 +6,7 @@ import { IconCrochet, IconImprimante, IconCarte, IconLoupe, IconPlus } from "@/c
 import { argent } from "./outils";
 import { FenetreArgent } from "./rapport";
 import { CATEGORIES, ENTREPRISES, IMPRIMANTES, LECTEURS, PRODUITS, SCANNERS, TAILLES, COULEURS } from "./donnees";
-import { Tuile, lireCase } from "./accueil";
+import { Tuile, lireCase, pourAccueil } from "./accueil";
 import { Maquette } from "./maquette";
 import { SelecteurPage } from "./selecteur";
 import { Fenetre } from "./fenetre";
@@ -33,7 +33,7 @@ function ChoixCase({ item, favoris, onChoisir, onNouveauRabais, onFermer }) {
       </div>
       <div key={sorte} className="cs-choix-liste">
         {liste.map((x) => {
-          const c = lireCase({ type: sorte, id: x.id }, favoris);
+          const c = pourAccueil(lireCase({ type: sorte, id: x.id }, favoris));
           return <Tuile key={x.id} rang={0} contenu={c} actif={item?.type === sorte && item.id === x.id} onClick={() => onChoisir({ type: sorte, id: x.id })} />;
         })}
         {sorte === "rabais" && (
@@ -113,13 +113,17 @@ export function Parametres({ onDeconnecter, etablissement, onEtablissement, acce
             {TAILLES.map(([t, nom]) => <button key={t} className={taille === t ? "actif" : ""} onClick={() => onTaille(t)}>{nom}</button>)}
           </div>
           <h2>Accueil</h2>
-          <Maquette taille={taille} cases={cases} favoris={favoris} onCases={onCases} onRemplir={setEdition} />
+          <Maquette cases={cases} favoris={favoris} onCases={onCases} onRemplir={setEdition} />
         </div>
       ) : onglet === "caisse" ? (
         <div key="caisse" className="cs-editeur">
           <button className="cs-appareil" onClick={() => setSaisieFond(true)}>
             <span>Fond de caisse par défaut</span>
             <strong>{argent(fond)}</strong>
+          </button>
+          <button className="cs-appareil" role="switch" aria-checked={!!gestion.cadeaux} onClick={() => onGestion({ ...gestion, cadeaux: !gestion.cadeaux })}>
+            <span>Cartes-cadeaux</span>
+            <i className={"cs-interrupteur" + (gestion.cadeaux ? " actif" : "")} />
           </button>
         </div>
       ) : onglet === "recu" ? (
@@ -145,7 +149,7 @@ export function Parametres({ onDeconnecter, etablissement, onEtablissement, acce
         <div key="entreprise" className="cs-editeur">
           <ListeChoisir titre="Entreprise" choix={ENTREPRISES} choisi={entreprise.id}
             onChoisir={(id) => { if (id !== entreprise.id) onEtablissement({ entreprise: id, succursale: ENTREPRISES.find((e) => e.id === id).succursales[0].id }); }} />
-          <ListeChoisir key={entreprise.id} titre="Succursale" choix={entreprise.succursales} choisi={etablissement.succursale}
+          <ListeChoisir key={entreprise.id} titre="Département" choix={entreprise.succursales} choisi={etablissement.succursale}
             onChoisir={(succursale) => onEtablissement({ entreprise: entreprise.id, succursale })} />
           <button className="cs-deconnexion" onClick={() => (aDeconnecter ? onDeconnecter() : setADeconnecter(true))}>
             {aDeconnecter ? "Confirmer la déconnexion" : "Se déconnecter"}

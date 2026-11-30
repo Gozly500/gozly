@@ -84,6 +84,14 @@ export const IMPRIMANTES = [
 export const SCANNERS = [{ id: "scan1", nom: "Lecteur de code-barres (exemple)" }];
 export const LECTEURS = [{ id: "lec1", nom: "Lecteur de carte (exemple)" }];
 
+// Prototype : la liste est partagée par toute la caisse, on la remplace sur place quand le catalogue change.
+export function remplacerProduits(liste) {
+  PRODUITS.splice(0, PRODUITS.length, ...liste);
+}
+
+// Cartes-cadeaux fictives : numéro -> solde.
+export const CARTES_CADEAUX = { "1001": 10000, "1002": 1000 };
+
 // Entreprises et succursales fictives (viendront du compte Gozly).
 export const ENTREPRISES = [
   { id: "epicerie", nom: "Épicerie Démo", succursales: [{ id: "centre", nom: "Centre-ville" }, { id: "nord", nom: "Secteur nord" }] },

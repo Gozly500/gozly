@@ -4,11 +4,11 @@
 import { useRef, useState } from "react";
 import { IconPlus } from "@/components/icons/Pictogrammes";
 import { PAR_PAGE } from "./donnees";
-import { PointsPages, lireCase } from "./accueil";
+import { PointsPages, lireCase, pourAccueil } from "./accueil";
 
 const APPUI_LONG = 380;
 
-export function Maquette({ taille, cases, favoris, onCases, onRemplir }) {
+export function Maquette({ cases, favoris, onCases, onRemplir }) {
   const [page, setPage] = useState(0);
   const [glisse, setGlisse] = useState(null); // la case qu'on déplace : { depuis, x, y, sur }
   const aGlisse = useRef(false);
@@ -65,17 +65,17 @@ export function Maquette({ taille, cases, favoris, onCases, onRemplir }) {
     window.addEventListener("pointercancel", finir);
   }
 
-  const porte = glisse && lireCase(cases[glisse.depuis], favoris);
+  const porte = glisse && pourAccueil(lireCase(cases[glisse.depuis], favoris));
 
   return (
-    <div className={`cs-maquette taille-${taille}`}>
+    <div className="cs-maquette">
       <div className="cs-maquette-nav"><i /><i /><i /><i /></div>
       <div className="cs-maquette-centre">
         <div className="cs-maquette-recherche" />
         <div key={page} className="cs-maquette-grille">
           {cases.slice(page * PAR_PAGE, (page + 1) * PAR_PAGE).map((item, i) => {
             const n = page * PAR_PAGE + i;
-            const contenu = lireCase(item, favoris);
+            const contenu = pourAccueil(lireCase(item, favoris));
             const classes = "cs-mini" + (contenu ? ` pleine ${contenu.type}` : "") + (glisse?.depuis === n ? " prise" : "") + (glisse && glisse.sur === n && glisse.depuis !== n ? " cible" : "");
             return (
               <button key={i} data-case={n} className={classes} style={{ "--c": contenu?.couleur }} aria-label={contenu ? contenu.nom : "Remplir la case"}

@@ -3,7 +3,7 @@
 // Le rapport d'une journée : totaux, taxes, tiroir-caisse et transactions.
 import { useState } from "react";
 import { IconFlecheGauche, IconFlecheDroite, IconImprimante } from "@/components/icons/Pictogrammes";
-import { Pave, ajouterChiffre, argent, kilos, montantLigne, nomLigne, retirerChiffre } from "./outils";
+import { MODES, Pave, ajouterChiffre, argent, kilos, modeDe, nomMode, montantLigne, nomLigne, retirerChiffre } from "./outils";
 import { Fenetre } from "./fenetre";
 import { Calculatrice } from "./calculatrice";
 import { IconCalculatrice } from "./icone-calculatrice";
@@ -31,6 +31,9 @@ export function resumer(ventes) {
     tps: somme(bonnes, "tps"),
     tvq: somme(bonnes, "tvq"),
     arrondi: total - somme(bonnes, "total"),
+    // Ce qui a été encaissé par mode de paiement, seulement ceux qui ont servi.
+    modes: MODES.map(([m, nom]) => [nom, somme(bonnes.filter((v) => modeDe(v) === m), "comptant")]).filter(([, t]) => t),
+    especes: somme(bonnes.filter((v) => modeDe(v) === "comptant"), "comptant"),
   };
 }
 
@@ -65,8 +68,12 @@ function FenetreVente({ vente, fermee, onImprimer, onAnnuler, onFermer }) {
         <Rangee nom="TPS" valeur={argent(vente.tps)} />
         <Rangee nom="TVQ" valeur={argent(vente.tvq)} />
         <Rangee nom="Total" valeur={argent(vente.comptant)} classe="grand" />
-        <Rangee nom="Comptant reçu" valeur={argent(vente.recu)} />
-        <Rangee nom="Monnaie rendue" valeur={argent(vente.recu - vente.comptant)} />
+        {modeDe(vente) === "comptant" ? (
+          <>
+            <Rangee nom="Comptant reçu" valeur={argent(vente.recu)} />
+            <Rangee nom="Monnaie rendue" valeur={argent(vente.recu - vente.comptant)} />
+          </>
+        ) : <Rangee nom="Paiement" valeur={nomMode(modeDe(vente))} />}
       </div>
       <button className="cs-secondaire pleine" onClick={() => onImprimer(vente)}><IconImprimante className="gozly-icon" /> Imprimer le reçu</button>
       {vente.annulee ? <div className="cs-annulee">Vente annulée</div> : fermee ? null : aConfirmer ? (
@@ -102,7 +109,7 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
   // Le fond des paramètres s'applique tant qu'on ne l'a pas changé pour la journée.
   const fond = tiroir.fond ?? fondDefaut;
   // Après une réouverture, le tiroir repart du montant compté à ce moment-là : seules les ventes suivantes s'ajoutent.
-  const ventesTiroir = resumer(choisies.filter((v) => !tiroir.depuis || v.date >= tiroir.depuis)).total;
+  const ventesTiroir = resumer(choisies.filter((v) => !tiroir.depuis || v.date >= tiroir.depuis)).especes;
   const attendu = fond + ventesTiroir;
   const ecart = tiroir.compte === undefined ? null : tiroir.compte - attendu;
   const vente = choisies.find((v) => v.numero === numero);
@@ -187,6 +194,7 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
               <Rangee nom="TVQ" valeur={argent(r.tvq)} />
               <Rangee nom="Arrondi comptant" valeur={argent(r.arrondi)} />
               <Rangee nom="Total encaissé" valeur={argent(r.total)} classe="fort" />
+              {r.modes.some(([nom]) => nom !== "Comptant") && r.modes.map(([nom, t]) => <Rangee key={nom} nom={nom} valeur={argent(t)} />)}
               <hr />
               <Rangee nom="Rabais accordés" valeur={argent(r.rabais)} />
               <Rangee nom={`Ventes annulées (${r.nbAnnulees})`} valeur={argent(r.annule)} />
@@ -251,7 +259,7 @@ export function Rapport({ ventes, ouverte, onFermee, onOuvrir, clotures, onClotu
 export function ImpressionRapport({ titre, r, fond, tiroir, attendu, ecart, cloture }) {
   const rangees = [
     ["Transactions", r.nb], ["Ventes avant taxes", argent(r.sousTotal)], ["TPS", argent(r.tps)], ["TVQ", argent(r.tvq)], ["Arrondi", argent(r.arrondi)],
-    ["Total encaissé", argent(r.total)], ["Rabais accordés", argent(r.rabais)], [`Annulées (${r.nbAnnulees})`, argent(r.annule)],
+    ["Total encaissé", argent(r.total)], ...r.modes.map(([nom, t]) => [nom, argent(t)]), ["Rabais accordés", argent(r.rabais)], [`Annulées (${r.nbAnnulees})`, argent(r.annule)],
     ...(fond === undefined ? [] : [["Fond de caisse", argent(fond)], ["Attendu", argent(attendu)]]),
     ...(ecart === undefined || ecart === null ? [] : [["Compté", argent(tiroir.compte)], ["Écart", argent(ecart)]]),
     ...(cloture ? [["Fermée par", cloture.par]] : []),

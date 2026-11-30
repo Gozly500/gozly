@@ -250,21 +250,14 @@
 @media (max-width:720px){.cs-fiche-produit{grid-row:1 / -1;}}
 
 /* Les trois grosseurs de cases (réglage « Personnalisation »). */
-.cs-page.taille-petite .cs-grille{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:88px;gap:8px;}
-.cs-page.taille-petite .cs-grille .cs-produit{padding:10px 10px 10px 15px;font-size:.82rem;}
-.cs-page.taille-petite .cs-grille .cs-produit strong{font-size:.8rem;}
-.cs-page.taille-grande .cs-grille{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));grid-auto-rows:150px;gap:12px;}
-.cs-page.taille-grande .cs-grille .cs-produit{font-size:1.2rem;}
-.cs-page.taille-grande .cs-grille .cs-produit strong{font-size:1.1rem;}
-.cs-page.taille-petite .cs-catalogue .cs-neuf{grid-template-rows:repeat(3,minmax(0,20%));grid-template-columns:repeat(3,minmax(0,21%));justify-content:center;align-content:center;}
-.cs-page.taille-moyenne .cs-catalogue .cs-neuf{grid-template-rows:repeat(3,minmax(0,26.5%));grid-template-columns:repeat(3,minmax(0,27.5%));justify-content:center;align-content:center;}
-.cs-page.taille-petite .cs-catalogue .cs-neuf .cs-produit{padding:8px 8px 8px 13px;}
-.cs-page.taille-petite .cs-catalogue .cs-neuf .cs-produit strong{font-size:.8rem;}
-.cs-page.taille-petite .cs-neuf .cs-produit span{font-size:.85rem;}
-.cs-page.taille-grande .cs-neuf .cs-produit span{font-size:1.35rem;}
-.cs-page.taille-grande .cs-neuf .cs-produit strong{font-size:1.15rem;}
-.cs-maquette.taille-petite .cs-maquette-grille{padding:9% 13%;}
-.cs-maquette.taille-moyenne .cs-maquette-grille{padding:3% 4%;}
+.cs-page.taille-petite .cs-catalogue > .cs-grille{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:88px;gap:8px;}
+.cs-page.taille-petite .cs-catalogue > .cs-grille .cs-produit{padding:10px 10px 10px 15px;font-size:.82rem;}
+.cs-page.taille-petite .cs-catalogue > .cs-grille .cs-produit strong{font-size:.8rem;}
+.cs-page.taille-grande .cs-catalogue > .cs-grille{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));grid-auto-rows:150px;gap:12px;}
+.cs-page.taille-grande .cs-catalogue > .cs-grille .cs-produit{font-size:1.2rem;}
+.cs-page.taille-grande .cs-catalogue > .cs-grille .cs-produit strong{font-size:1.1rem;}
+.cs-page .cs-catalogue .cs-neuf{grid-template-rows:repeat(3,minmax(0,26.5%));grid-template-columns:repeat(3,minmax(0,27.5%));justify-content:center;align-content:center;}
+.cs-maquette .cs-maquette-grille{padding:3% 4%;}
 .cs-maquette-grille{transition:padding .35s cubic-bezier(.2,.9,.25,1.2);}
 .cs-page .cs-editeur h2{font-size:1.05rem;}
 .cs-page .cs-onglets.cs-tailles{width:min(420px,100%);margin:0;}
@@ -596,7 +589,9 @@
 /* Catalogue. */
 .cs-recherche.cs-catalogue-recherche{flex:none;}
 .cs-liste-catalogue{display:flex;flex-direction:column;gap:8px;}
-.cs-article{display:flex;align-items:center;gap:14px;flex:none;min-height:62px;padding:8px 18px;border-radius:14px;border-left:5px solid var(--c,var(--violet));background:rgba(var(--cs-w),.07);font-weight:600;}
+.cs-article{display:flex;align-items:center;gap:14px;flex:none;min-height:62px;padding:8px 18px;position:relative;border-radius:14px;background:rgba(var(--cs-w),.07);font-weight:600;}
+/* La même barre de couleur que sur les cases. */
+.cs-article::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:6px;border-radius:0 6px 6px 0;background:var(--c,var(--violet));}
 .cs-article span{flex:1;min-width:0;}
 .cs-article small{display:block;color:var(--text-dim);font-weight:400;}
 .cs-article strong{white-space:nowrap;}
@@ -610,3 +605,75 @@
 .cs-connexion .sg-miroir{display:none;}
 .cs-connexion .cs-gros{flex:none;width:100%;}
 .cs-page .cs-deconnexion{flex:none;height:56px;margin-top:12px;border-radius:14px;background:rgba(214,69,93,.2);color:var(--cs-rouge);font-weight:700;}
+
+/* Modes de paiement. */
+.cs-modes{display:flex;flex-direction:column;gap:10px;}
+.cs-page .cs-modes button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:0 20px;border-radius:16px;background:rgba(var(--cs-w),.08);font-size:1.2rem;font-weight:700;animation:cs-monte .3s ease-out backwards;animation-delay:calc(var(--n) * 50ms);}
+.cs-modes strong{font-size:1.5rem;color:var(--fg);}
+.cs-numero{margin-top:10px;letter-spacing:.2em;}
+.cs-terminal em{color:var(--text-dim);font-weight:500;}
+
+/* Le paiement en pleine page. */
+.cs-plein{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:clamp(280px,32vw,460px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--cs-fond);}
+.cs-plein > aside{display:flex;flex-direction:column;gap:12px;min-height:0;padding:22px;background:var(--cs-panneau);border-right:1px solid rgba(var(--cs-w),.08);}
+.cs-plein-lignes{flex:1;min-height:0;overflow-y:auto;}
+.cs-plein > section{display:flex;flex-direction:column;min-height:0;padding:20px 28px;overflow-y:auto;}
+.cs-plein-tete{display:flex;align-items:center;gap:16px;min-height:46px;flex:none;}
+.cs-page .cs-plein-tete h2{font-size:1.7rem;}
+.cs-plein-corps{width:min(560px,100%);margin:auto;padding-top:14px;animation:cs-monte .25s ease-out;}
+.cs-plein-corps:has(.cs-paiement){width:min(760px,100%);}
+.cs-plein .cs-modes button{min-height:96px;}
+@media (max-width:800px){.cs-plein{grid-template-columns:minmax(0,1fr);}.cs-plein > aside{display:none;}}
+
+/* Clavier du comptant : chiffres, puis billets et pièces en glissant. */
+.cs-comptant{display:flex;flex-direction:column;min-width:0;}
+.cs-glisse{overflow:hidden;margin:-8px;touch-action:pan-y;}
+.cs-page .cs-glisse button{touch-action:pan-y;}
+.cs-glisse-rail{display:flex;transition:transform .4s cubic-bezier(.2,.9,.25,1.08);}
+.cs-glisse-rail.glisse{transition:none;}
+.cs-glisse-rail > div{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:8px;}
+.cs-monnaie{display:flex;flex-direction:column;gap:8px;}
+.cs-billets{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;}
+.cs-page .cs-billets button{display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:1.5rem;font-weight:800;}
+.cs-page .cs-billets .cs-billet{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c));color:#fff;box-shadow:inset 0 0 0 4px rgba(255,255,255,.18);}
+.cs-page .cs-billets .cs-vider{background:rgba(var(--cs-w),.08);font-size:1.05rem;}
+.cs-pieces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;justify-items:center;align-items:center;}
+.cs-page .cs-piece{display:flex;align-items:center;justify-content:center;width:min(100%,78px);aspect-ratio:1;border-radius:50%;font-size:1.15rem;font-weight:800;color:#23252b;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 4px 10px -5px rgba(0,0,0,.6);}
+.cs-page .cs-piece.argent{background:linear-gradient(160deg,#e8ebf0,#a6adb8);}
+.cs-page .cs-piece.argent.petite{transform:scale(.9);}
+.cs-page .cs-piece.or{background:linear-gradient(160deg,#f2d479,#bb8f2c);}
+.cs-page .cs-piece.deux{background:linear-gradient(160deg,#e8ebf0,#a6adb8);}
+.cs-piece.deux span{display:flex;align-items:center;justify-content:center;width:70%;height:70%;border-radius:50%;background:linear-gradient(160deg,#f2d479,#bb8f2c);}
+.cs-glisse-points{display:flex;justify-content:center;gap:4px;margin:6px 0 4px;}
+.cs-page .cs-glisse-points button{width:28px;height:22px;}
+.cs-glisse-points button::after{content:"";display:block;width:9px;height:9px;margin:0 auto;border-radius:50%;background:rgba(var(--cs-w),.25);transition:background-color .2s,transform .3s;}
+.cs-glisse-points button.actif::after{background:var(--violet);transform:scale(1.3);}
+
+/* Ajout et modification des produits. */
+.cs-catalogue-barre{display:flex;flex-wrap:wrap;gap:10px;flex:none;}
+.cs-page button.cs-article{width:100%;text-align:left;background:rgba(var(--cs-w),.07);padding:8px 18px 8px 22px;font-weight:600;}
+.cs-page .cs-article .gozly-icon{color:var(--text-dim);}
+.cs-prix-liste{display:flex;flex-direction:column;gap:6px;}
+.cs-page .cs-prix-liste h3{font-size:.95rem;color:var(--text-dim);}
+.cs-page .cs-prix-liste button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;background:rgba(var(--cs-w),.08);font-weight:600;flex:none;}
+.cs-page .cs-ok-prix{width:100%;margin-top:10px;}
+.cs-page .cs-formulaire > .cs-gros{flex:none;}
+
+/* La fiche d'un produit, en pleine page. */
+.cs-plein-produit{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:16px;padding:20px 28px;overflow-y:auto;background:var(--cs-fond);animation:cs-apparait .2s ease-out;}
+.cs-page .cs-plein-produit h3{font-size:.95rem;color:var(--text-dim);}
+.cs-produit-fiche{display:flex;flex-direction:column;gap:14px;width:min(1000px,100%);margin:0 auto;animation:cs-monte .25s ease-out;}
+.cs-produit-colonnes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start;}
+.cs-produit-fiche .cs-actions .cs-gros{min-height:60px;}
+.cs-produit-saisie{width:min(440px,100%);margin:auto;animation:cs-monte .25s ease-out;}
+.cs-produit-saisie.large{display:flex;flex-direction:column;gap:12px;width:min(760px,100%);}
+.cs-produit-saisie.large .cs-gros{flex:none;}
+/* Enregistrer reste en vue, même avec une longue liste d'extras. */
+.cs-produit-fiche .cs-actions{position:sticky;bottom:-20px;z-index:2;padding:10px 0;background:var(--cs-fond);}
+/* La liste des catégories se déplie par-dessus le reste de la fiche. */
+.cs-produit-fiche .cs-carte-categorie{position:relative;z-index:3;animation:none;}
+.cs-produit-fiche .cs-selecteur{width:100%;flex:none;z-index:5;}
+/* Le sélecteur dans la fiche : la marge négative des dépliants du formulaire rapetissait sa boîte sous la bulle. */
+.cs-formulaire .cs-selecteur .cs-depli{margin-top:0;}
+.cs-produit-code{display:flex;flex-direction:column;gap:8px;}
+.cs-produit-code .cs-champ{flex:none;}

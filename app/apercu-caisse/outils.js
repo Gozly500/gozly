@@ -23,6 +23,11 @@ export const prixAffiche = (p) => {
   if (p.variantes) return `À partir de ${argent(Math.min(...p.variantes.map((v) => v.prix)))}`;
   return argent(p.prix) + (p.kg ? " / kg" : "");
 };
+export const MODES = [["comptant", "Comptant"], ["carte", "Carte"], ["cadeau", "Carte-cadeau"]];
+// Les ventes d'avant le choix du mode étaient toutes au comptant.
+export const modeDe = (vente) => vente.mode || "comptant";
+export const nomMode = (mode) => MODES.find(([m]) => m === mode)?.[1];
+
 // Plus de sous noirs au Canada : le comptant s'arrondit aux 5 cents.
 const arrondiComptant = (c) => Math.round(c / 5) * 5;
 
@@ -42,6 +47,9 @@ export function calculer(panier, rabaisPanier) {
   const total = sousTotal + tps + tvq;
   return { brut, rabais: brut - sousTotal, sousTotal, tps, tvq, total, comptant: arrondiComptant(total) };
 }
+
+// La recherche d'un produit : par son nom, son SKU ou son code-barres.
+export const correspond = (p, texte) => [p.nom, p.sku, p.code].some((v) => v?.toLowerCase().includes(texte.toLowerCase()));
 
 export const ajouterChiffre = (n, c) => Math.min(9999999, Number(`${n}${c}`));
 export const retirerChiffre = (n) => Math.floor(n / 10);

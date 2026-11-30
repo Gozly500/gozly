@@ -71,11 +71,12 @@ export default function EcranClient() {
   }
 
   if (vue === "paiement") {
-    const monnaie = etat.recu - etat.totaux.comptant;
+    const du = etat.du ?? etat.totaux.comptant;
+    const monnaie = etat.recu - du;
     return (
       <main className={"cs-client centre paiement" + theme} key="paiement">
         <span>À payer</span>
-        <strong className="cs-client-geant" data-montant="paiement">{argent(etat.totaux.comptant)}</strong>
+        <strong className="cs-client-geant" data-montant="paiement">{argent(du)}</strong>
         {etat.recu > 0 && (
           <div className="cs-client-paiement">
             <div><span>Reçu</span><strong>{argent(etat.recu)}</strong></div>
