@@ -188,7 +188,7 @@ export default function FeuilleTempsSection({ entrepriseId }) {
   async function load() {
     setLoading(true);
 
-    // Ferme d'abord les pointages oubliés (voir Entreprise > Emplacements > Horaires).
+    // Ferme d'abord les pointages oubliés (voir Entreprise > Départements > Horaires).
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       await fetch("/api/pointage/fermer-oublies", {
@@ -401,7 +401,7 @@ export default function FeuilleTempsSection({ entrepriseId }) {
       const totalMinutes = employesAffiches.reduce((somme, emp) => somme + sessionsPour(emp.id).reduce((t, x) => t + x.minutes, 0), 0);
       await telechargerPdfFeuilleTemps({
         entrepriseNom,
-        succursaleNom: emplacements.find((e) => e.id === emplacementId)?.nom || (emplacements.length > 1 ? tr("Toutes les succursales") : ""),
+        succursaleNom: emplacements.find((e) => e.id === emplacementId)?.nom || (emplacements.length > 1 ? tr("Tous les départements") : ""),
         semaineLabel: weekLabel,
         jours: jours.map((d) => `${libelleJour(d)} ${d.getDate()}`),
         lignes: lignesPdf,
@@ -450,7 +450,7 @@ export default function FeuilleTempsSection({ entrepriseId }) {
 
         {peutApprouver &&
           (emplacements.length > 1 && !emplacementId ? (
-            <span className="section-hint" style={{ margin: 0 }}>{tr("Choisis une succursale pour approuver.")}</span>
+            <span className="section-hint" style={{ margin: 0 }}>{tr("Choisis un département pour approuver.")}</span>
           ) : approbationActuelle ? (
             <button className="admin-icon-btn" onClick={() => handleDesapprouverSemaine(approbationActuelle)} disabled={approving}>
               {tr("Retirer l'approbation")}

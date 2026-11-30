@@ -227,10 +227,10 @@ export default function EquipeSection({ entrepriseId, userId, onLeft }) {
   const categoriesActives = Object.entries(permissionsParModule()).filter(([module]) => modulesActifs.includes(module));
 
   function labelScope(emplacementIds) {
-    if (emplacementIds.includes(null)) return t("Toutes les succursales");
-    if (emplacementIds.length === 0) return t("Aucune succursale");
-    if (emplacementIds.length === 1) return emplacements.find((e) => e.id === emplacementIds[0])?.nom || t("1 succursale");
-    return t("{n} succursales", { n: emplacementIds.length });
+    if (emplacementIds.includes(null)) return t("Tous les départements");
+    if (emplacementIds.length === 0) return t("Aucun département");
+    if (emplacementIds.length === 1) return emplacements.find((e) => e.id === emplacementIds[0])?.nom || t("1 département");
+    return t("{n} départements", { n: emplacementIds.length });
   }
 
   return (

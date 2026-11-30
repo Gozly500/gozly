@@ -81,7 +81,7 @@ export async function POST(request) {
   const emplacements = await emplacementsDeLEmploye(service, employe.id);
   const emplacementId = emplacement_id || emplacements[0]?.id;
   if (!emplacementId || !emplacements.some((e) => e.id === emplacementId)) {
-    return NextResponse.json({ error: "Succursale invalide." }, { status: 400 });
+    return NextResponse.json({ error: "Département invalide." }, { status: 400 });
   }
 
   let categorieId = null;

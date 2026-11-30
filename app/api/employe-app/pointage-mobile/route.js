@@ -23,7 +23,7 @@ const ID_ENTREPRISE_VIRTUELLE = "entreprise";
 // Dans les deux cas, seules les succursales avec une position GPS
 // valide (adresse géocodée) comptent.
 //
-// Entreprise qui ne gère aucune succursale (voir "Emplacements") : son
+// Entreprise qui ne gère aucune succursale (voir "Départements") : son
 // adresse géocodée (Paramètres > Informations) sert alors elle-même de
 // repère GPS, comme s'il s'agissait d'une unique succursale virtuelle
 // (id "entreprise") - sans ça, le pointage mobile serait tout simplement
@@ -142,7 +142,7 @@ export async function POST(request) {
 
   const { emplacementId, latitude, longitude } = await request.json();
   if (!emplacementId || typeof latitude !== "number" || typeof longitude !== "number") {
-    return NextResponse.json({ error: "Position ou succursale manquante." }, { status: 400 });
+    return NextResponse.json({ error: "Position ou département manquant." }, { status: 400 });
   }
 
   const service = getServiceClient();
@@ -166,14 +166,14 @@ export async function POST(request) {
   let emplacement = null;
   if (pointageOuvert) {
     if (!pointageOuvert.gpsDisponible || pointageOuvert.emplacementId !== emplacementId) {
-      return NextResponse.json({ error: "Succursale invalide pour ce pointage." }, { status: 403 });
+      return NextResponse.json({ error: "Département invalide pour ce pointage." }, { status: 403 });
     }
     emplacement = emplacementsRecherchables.find((e) => e.id === emplacementId) || null;
   } else {
     emplacement = emplacementsEligibles.find((e) => e.id === emplacementId) || null;
   }
   if (!emplacement) {
-    return NextResponse.json({ error: "Succursale invalide." }, { status: 403 });
+    return NextResponse.json({ error: "Département invalide." }, { status: 403 });
   }
 
   // Entreprise de démonstration (ex. le compte de test de la révision Google Play) : pas de vérification de distance.

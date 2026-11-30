@@ -666,7 +666,7 @@ export default function HoraireSection({ entrepriseId }) {
           {t("Ajoute d'abord des employés dans Entreprise → Employés pour pouvoir les placer dans l'horaire.")}
         </p>
       ) : employesVisibles.length === 0 ? (
-        <p style={{ color: "var(--text-dim)" }}>{t("Aucun employé assigné à cet emplacement pour l'instant.")}</p>
+        <p style={{ color: "var(--text-dim)" }}>{t("Aucun employé assigné à ce département pour l'instant.")}</p>
       ) : jourOuvert ? (
         <HoraireJour
           date={jourOuvert}

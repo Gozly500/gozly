@@ -41,7 +41,7 @@ export async function POST(request) {
 
   const eligibles = await candidatsEligibles(service, appel, quart, [employe.id]);
   if (!eligibles.includes(employe.id)) {
-    return NextResponse.json({ error: "Tu ne peux pas prendre ce quart (tu travailles déjà à ce moment-là, ou ce n'est pas ta succursale)." }, { status: 403 });
+    return NextResponse.json({ error: "Tu ne peux pas prendre ce quart (tu travailles déjà à ce moment-là, ou ce n'est pas ton département)." }, { status: 403 });
   }
 
   // On le réserve d'abord (une seule personne peut réussir) : « premier arrivé, premier servi ».

@@ -133,7 +133,7 @@ export default function PointerPourEmployeModal({ entrepriseId, employes, emplac
 
           {emplacements.length > 1 && (
             <div className="field">
-              <label>{tr("Succursale")}</label>
+              <label>{tr("Département")}</label>
               <SimpleSelect options={emplacements.map((x) => ({ id: x.id, label: x.nom }))} value={empl} onChange={setEmpl} />
             </div>
           )}

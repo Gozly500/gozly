@@ -245,7 +245,7 @@ export default function HoraireMobile() {
           )}
         </div>
       )}
-      {edition && !peutAjouter && <p className="section-hint">{tr("Choisis une succursale pour ajouter un quart ou publier la semaine.")}</p>}
+      {edition && !peutAjouter && <p className="section-hint">{tr("Choisis un département pour ajouter un quart ou publier la semaine.")}</p>}
       {message && <p className={`settings-msg ${message.type}`}>{message.text}</p>}
 
       {loading ? (

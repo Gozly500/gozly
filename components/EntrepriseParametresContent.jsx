@@ -19,7 +19,7 @@ import { useT } from "@/components/LangProvider";
 const TABS = [
   { id: "informations", label: "Informations", Icone: IconProfil },
   { id: "equipe", label: "Équipe", Icone: IconEquipe },
-  { id: "emplacements", label: "Emplacements", Icone: IconEmplacement },
+  { id: "emplacements", label: "Départements", Icone: IconEmplacement },
   { id: "personnalisation", label: "Modules", Icone: IconPalette },
   { id: "integrations", label: "Intégrations", Icone: IconIntegration },
 ];

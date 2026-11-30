@@ -154,10 +154,10 @@ function AvertissementPointageMobile({ actif, lieux }) {
         <IconAttention className="gozly-icon" /> {t("Pour que le pointage mobile fonctionne, il manque :")}
       </div>
       {sansPosition.length > 0 && (
-        <p>{t("L'adresse (position GPS) de : {noms}. À ajouter dans Emplacements.", { noms: noms(sansPosition) })}</p>
+        <p>{t("L'adresse (position GPS) de : {noms}. À ajouter dans Départements.", { noms: noms(sansPosition) })}</p>
       )}
       {sansHoraires.length > 0 && (
-        <p>{t("Les horaires d'ouverture de : {noms}. À ajouter dans Emplacements > Horaires.", { noms: noms(sansHoraires) })}</p>
+        <p>{t("Les horaires d'ouverture de : {noms}. À ajouter dans Départements > Horaires.", { noms: noms(sansHoraires) })}</p>
       )}
     </div>
   );
@@ -601,8 +601,8 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
           ? {
               type: "ok",
               text: value
-                ? t("Succursale enregistrée") + (data.retirees ? " (" + t("{n} commande(s) d'une autre succursale retirée(s)", { n: data.retirees }) + ")" : "") + "."
-                : t("Toutes les succursales : la prochaine synchro ramènera toutes les commandes."),
+                ? t("Département enregistré") + (data.retirees ? " (" + t("{n} commande(s) d'un autre département retirée(s)", { n: data.retirees }) + ")" : "") + "."
+                : t("Tous les départements : la prochaine synchro ramènera toutes les commandes."),
             }
           : { type: "err", text: data.error || t("L'enregistrement a échoué.") }
       );
@@ -986,7 +986,7 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
           <div className="param-liste">
               <ParametreSelect
                 label={t("Pointage mobile (GPS)")}
-                info={t("Permet de pointer depuis l'app mobile plutôt qu'au kiosque, en vérifiant la position GPS par rapport à l'adresse de la succursale (voir Emplacements). Le bouton n'apparaît que pour les employés assignés à une succursale avec une adresse valide, les jours où ils ont un quart prévu.")}
+                info={t("Permet de pointer depuis l'app mobile plutôt qu'au kiosque, en vérifiant la position GPS par rapport à l'adresse du département (voir Départements). Le bouton n'apparaît que pour les employés assignés à un département avec une adresse valide, les jours où ils ont un quart prévu.")}
                 options={OPTIONS_POINTAGE_MOBILE}
                 value={pointageMobile}
                 onChange={handleChangePointageMobile}
@@ -1085,10 +1085,10 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
                 disabled={saving}
               />
               <ParametreSelect
-                label={t("Succursale Wix de ce dashboard")}
-                info={t("Si le même site Wix alimente plusieurs dashboards Gozly (une succursale chacun), choisis ici la succursale dont CE dashboard reçoit les commandes et les ventes. Les commandes d'une autre succursale sont retirées de ce dashboard. « Toutes » = aucune séparation. La liste vient des commandes déjà reçues : synchronise d'abord, ou repasse sur « Toutes » pour revoir toutes les succursales.")}
+                label={t("Département Wix de ce dashboard")}
+                info={t("Si le même site Wix alimente plusieurs dashboards Gozly (un département chacun), choisis ici le département dont CE dashboard reçoit les commandes et les ventes. Les commandes d'un autre département sont retirées de ce dashboard. « Tous » = aucune séparation. La liste vient des commandes déjà reçues : synchronise d'abord, ou repasse sur « Tous » pour revoir tous les départements.")}
                 options={[
-                { id: "", label: "Toutes les succursales" },
+                { id: "", label: "Tous les départements" },
                 ...[...new Set([...lieuxWixDispo, ...(lieuWix ? [lieuWix] : [])])].map((nom) => ({ id: nom, label: nom })),
                 ]}
                 value={lieuWix}

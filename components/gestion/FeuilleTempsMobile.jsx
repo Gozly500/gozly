@@ -102,7 +102,7 @@ export default function FeuilleTempsMobile() {
   async function charger() {
     setLoading(true);
 
-    // Ferme d'abord les pointages oubliés (voir Entreprise > Emplacements > Horaires).
+    // Ferme d'abord les pointages oubliés (voir Entreprise > Départements > Horaires).
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       await fetch("/api/pointage/fermer-oublies", {
@@ -213,7 +213,7 @@ export default function FeuilleTempsMobile() {
       });
       await telechargerPdfFeuilleTemps({
         entrepriseNom,
-        succursaleNom: emplacements.find((e) => e.id === emplacementId)?.nom || (emplacements.length > 1 ? tr("Toutes les succursales") : ""),
+        succursaleNom: emplacements.find((e) => e.id === emplacementId)?.nom || (emplacements.length > 1 ? tr("Tous les départements") : ""),
         semaineLabel: libelleSemaine,
         jours: jours.map((d) => `${d.toLocaleDateString("fr-CA", { weekday: "short" })} ${d.getDate()}`),
         lignes: lignesPdf,
@@ -308,7 +308,7 @@ export default function FeuilleTempsMobile() {
         ) : peutApprouver ? (
           doitChoisirSuccursale ? (
             <span className="section-hint" style={{ margin: 0 }}>
-              {tr("Choisis une succursale pour approuver la semaine.")}
+              {tr("Choisis un département pour approuver la semaine.")}
             </span>
           ) : (
             <button className="btn-small" onClick={approuver} disabled={approving}>

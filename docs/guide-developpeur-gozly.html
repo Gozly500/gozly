@@ -361,7 +361,7 @@ const { resultat } = await res.json();</pre></div>
 <p>Un outil n'est permis que si la permission correspondante est dans ta fiche. Les outils «&nbsp;de base&nbsp;» sont permis dès que ton app a au moins une permission.</p>
 <table>
   <tr><th style="width:42%">Outil</th><th style="width:28%">Permission</th><th>Ce qu'il fait</th></tr>
-  <tr><td><code>lister_employes</code>, <code>lister_emplacements</code></td><td>Toute permission</td><td>Noms et rôles des employés (jamais de salaire, de NIP ni de coordonnées); succursales.</td></tr>
+  <tr><td><code>lister_employes</code>, <code>lister_emplacements</code></td><td>Toute permission</td><td>Noms et rôles des employés (jamais de salaire, de NIP ni de coordonnées); départements.</td></tr>
   <tr><td><code>lire_horaire</code>, <code>lire_heures_pointees</code></td><td><code>horaire:lire</code></td><td>Quarts de travail et heures pointées d'une période (62 jours au maximum).</td></tr>
   <tr><td><code>lire_disponibilites</code></td><td><code>horaire:lire</code></td><td>Périodes où des employés se sont déclarés disponibles ou non.</td></tr>
   <tr><td><code>creer_quart_brouillon</code>, <code>supprimer_quart_brouillon</code></td><td><code>horaire:brouillons</code></td><td>Quarts en brouillon, invisibles des employés.</td></tr>

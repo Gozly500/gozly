@@ -16,7 +16,7 @@ export default function EmplacementSelect({ emplacements, value, onChange, inclu
 
   if (emplacements.length <= 1) return null;
 
-  const options = includeToutes ? [{ id: null, nom: t("Toutes les succursales") }, ...emplacements] : emplacements;
+  const options = includeToutes ? [{ id: null, nom: t("Tous les départements") }, ...emplacements] : emplacements;
   const current = options.find((o) => o.id === value) || options[0];
 
   return (

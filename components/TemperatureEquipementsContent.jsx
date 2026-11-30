@@ -269,7 +269,7 @@ export default function TemperatureEquipementsContent() {
                   </div>
                   {emplacements.length > 1 && (
                     <div className="field">
-                      <label>{tr("Succursale")}</label>
+                      <label>{tr("Département")}</label>
                       <EmplacementSelect emplacements={emplacements} value={emplacementEquipement} onChange={setEmplacementEquipement} />
                     </div>
                   )}

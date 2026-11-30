@@ -33,7 +33,7 @@ export default function EmplacementMultiSelectModal({ emplacements, value, onCha
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" style={{ maxWidth: "360px" }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h3>{t("Succursales")}</h3>
+          <h3>{t("Départements")}</h3>
           <button className="admin-icon-btn" onClick={onClose}>
             {t("Fermer")}
           </button>
@@ -41,7 +41,7 @@ export default function EmplacementMultiSelectModal({ emplacements, value, onCha
 
         <label className="switch-row" style={{ marginBottom: "14px", cursor: "pointer" }}>
           <div className="switch-row-text">
-            <h4>{t("Toutes les succursales")}</h4>
+            <h4>{t("Tous les départements")}</h4>
           </div>
           <input type="checkbox" className="permission-checkbox" checked={toutesSelectionnees} onChange={toggleToutes} />
         </label>
@@ -49,7 +49,7 @@ export default function EmplacementMultiSelectModal({ emplacements, value, onCha
         {emplacements.length > 5 && (
           <input
             type="text"
-            placeholder={t("Rechercher une succursale...")}
+            placeholder={t("Rechercher un département...")}
             value={recherche}
             onChange={(e) => setRecherche(e.target.value)}
             style={{ width: "100%", marginBottom: "10px" }}
@@ -77,7 +77,7 @@ export default function EmplacementMultiSelectModal({ emplacements, value, onCha
               />
             </label>
           ))}
-          {emplacementsFiltres.length === 0 && <div className="admin-empty">{t("Aucune succursale trouvée.")}</div>}
+          {emplacementsFiltres.length === 0 && <div className="admin-empty">{t("Aucun département trouvé.")}</div>}
         </div>
 
         <div className="admin-edit-actions" style={{ marginTop: "16px" }}>

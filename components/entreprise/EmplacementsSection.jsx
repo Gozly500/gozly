@@ -177,7 +177,7 @@ export default function EmplacementsSection({ entrepriseId }) {
 
   return (
     <div>
-      <h2>{t("Emplacements")}</h2>
+      <h2>{t("Départements")}</h2>
 
       <div className="admin-list" style={{ marginBottom: "20px", maxWidth: "500px" }}>
         {emplacements.map((emp) => (
@@ -219,7 +219,7 @@ export default function EmplacementsSection({ entrepriseId }) {
                 <>
                   {wixConnecte && (
                     <button className="admin-icon-btn" onClick={() => { setLienMsg(null); setLienModal({ emp }); }}>
-                      {emp.wix_lieu_nom ? <>{t("Succursale Wix")}{" "}<IconCrochet className="gozly-icon" /></> : t("Succursale Wix")}
+                      {emp.wix_lieu_nom ? <>{t("Département Wix")}{" "}<IconCrochet className="gozly-icon" /></> : t("Département Wix")}
                     </button>
                   )}
                   <button className="admin-icon-btn" onClick={() => ouvrirHoraires(emp)}>
@@ -236,20 +236,20 @@ export default function EmplacementsSection({ entrepriseId }) {
             </div>
           </div>
         ))}
-        {emplacements.length === 0 && <div className="admin-empty">{t("Un seul emplacement implicite pour l'instant.")}</div>}
+        {emplacements.length === 0 && <div className="admin-empty">{t("Un seul département implicite pour l'instant.")}</div>}
       </div>
 
       {lienModal && (
         <div className="modal-overlay" onClick={() => setLienModal(null)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h3>{t("Succursale Wix —")}{" "}{lienModal.emp.nom}</h3>
+              <h3>{t("Département Wix —")}{" "}{lienModal.emp.nom}</h3>
               <button className="admin-icon-btn" onClick={() => setLienModal(null)}>
                 {t("Fermer")}
               </button>
             </div>
             <p className="section-hint">
-              {t("Choisis la succursale Wix dont cet emplacement reçoit les commandes. Quand tous tes emplacements sont liés, chaque commande va à l'emplacement lié à son lieu, et un dashboard qui n'a qu'un emplacement lié ne reçoit que les commandes de ce lieu. Les lieux viennent des commandes déjà reçues.")}
+              {t("Choisis le département Wix dont ce département reçoit les commandes. Quand tous tes départements sont liés, chaque commande va au département lié à son lieu, et un dashboard qui n'a qu'un département lié ne reçoit que les commandes de ce lieu. Les lieux viennent des commandes déjà reçues.")}
             </p>
             {lienMsg && <p className={`settings-msg ${lienMsg.type}`}>{lienMsg.text}</p>}
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -309,7 +309,7 @@ export default function EmplacementsSection({ entrepriseId }) {
       )}
 
       <form className="admin-add-form" onSubmit={handleAdd}>
-        <input type="text" placeholder={t("Nom de la succursale")} value={nom} onChange={(e) => setNom(e.target.value)} required />
+        <input type="text" placeholder={t("Nom du département")} value={nom} onChange={(e) => setNom(e.target.value)} required />
         <input
           type="text"
           placeholder={t("Adresse (optionnel)")}

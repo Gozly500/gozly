@@ -36,7 +36,7 @@ export async function POST(request) {
 
   const { error } = await service.from("entreprises").update({ wix_lieu_nom: lieuChoisi }).eq("id", entreprise.id);
   if (error) {
-    return NextResponse.json({ error: "Impossible d'enregistrer la succursale.", detail: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Impossible d'enregistrer le département.", detail: error.message }, { status: 500 });
   }
 
   let retirees = 0;

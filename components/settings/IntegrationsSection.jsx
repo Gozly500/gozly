@@ -376,7 +376,7 @@ export default function IntegrationsSection({ entrepriseId, vue = "magasin", ins
               {!autreBoutique && autresDashboards.length > 0 && (
                 <div style={{ marginTop: "18px" }}>
                   <p className="section-hint">
-                    {t("Ce site Wix est déjà connecté à un autre de tes dashboards (ex: l'autre succursale)? Réutilise la même connexion, sans réinstaller l'app.")}
+                    {t("Ce site Wix est déjà connecté à un autre de tes dashboards (ex: l'autre département)? Réutilise la même connexion, sans réinstaller l'app.")}
                   </p>
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                     {autresDashboards.map((e) => (

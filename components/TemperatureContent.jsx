@@ -229,7 +229,7 @@ export default function TemperatureContent() {
       const { data: ent } = await supabase.from("entreprises").select("nom").eq("id", entrepriseId).maybeSingle();
       await telechargerPdfTemperatures({
         entrepriseNom: ent?.nom || "",
-        succursaleNom: emplacements.find((e) => e.id === emplacementFiltre)?.nom || (emplacements.length > 1 ? t("Toutes les succursales") : ""),
+        succursaleNom: emplacements.find((e) => e.id === emplacementFiltre)?.nom || (emplacements.length > 1 ? t("Tous les départements") : ""),
         releves,
         equipements,
         emplacements,

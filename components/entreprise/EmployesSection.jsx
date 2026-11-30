@@ -389,7 +389,7 @@ export default function EmployesSection({ entrepriseId }) {
 
               {emplacements.length > 0 && (
                 <div className="field">
-                  <label>{t("Emplacements")}</label>
+                  <label>{t("Départements")}</label>
                   <div className="emplacement-checks">
                     {emplacements.map((e) => (
                       <label key={e.id} className="emplacement-check">
@@ -498,7 +498,7 @@ export default function EmployesSection({ entrepriseId }) {
               </div>
               <div className="admin-row">
                 <div className="admin-row-main">
-                  <div className="admin-row-sub">{t("Emplacements")}</div>
+                  <div className="admin-row-sub">{t("Départements")}</div>
                   <div className="admin-row-title">
                     {viewingEmp.emplacements.length > 0 ? viewingEmp.emplacements.join(", ") : t("Disponible partout")}
                   </div>
