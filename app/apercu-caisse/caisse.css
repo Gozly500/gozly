@@ -266,10 +266,8 @@
 .cs-ligne small.cs-extras{display:block;}
 .cs-fp-bas.avec-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:14px 18px;}
 .cs-fp-bas.avec-extras .cs-fp-gauche{width:auto;max-width:none;min-height:0;}
-.cs-fp-bas.avec-extras .cs-fp-droite{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;}
-.cs-fp-bas.avec-extras .cs-fp-total{align-items:flex-start;}
+.cs-fp-bas.avec-extras .cs-fp-droite{grid-column:1 / -1;gap:8px;}
 .cs-fp-bas.avec-extras .cs-fp-total strong{font-size:2.5rem;}
-.cs-fp-bas.avec-extras .cs-fp-actions{flex:1;}
 .cs-page .cs-fp-variantes.plusieurs button{padding:0 12px;}
 .cs-fp-variantes.plusieurs button span{flex:1;min-width:0;text-align:left;line-height:1.2;}
 .cs-fp-variantes.plusieurs button strong{font-size:.85rem;color:var(--text-dim);white-space:nowrap;}
@@ -677,3 +675,56 @@
 .cs-formulaire .cs-selecteur .cs-depli{margin-top:0;}
 .cs-produit-code{display:flex;flex-direction:column;gap:8px;}
 .cs-produit-code .cs-champ{flex:none;}
+.cs-produit-colonne{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.cs-page .cs-prix-liste .cs-rabais-ajouter{justify-content:center;min-height:48px;background:none;}
+.cs-page div.cs-produit-saisie.cs-formulaire{width:min(440px,100%);margin:auto;}
+
+/* Sans variantes ni extras (au poids, au montant) : le produit à gauche, le pavé et le total à droite, pour remplir la page. */
+@media (min-width:900px){
+  .cs-fiche-produit.simple{flex-direction:row;align-items:stretch;gap:28px;}
+  .cs-fiche-produit.simple .cs-fp-haut{position:static;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+  .cs-fiche-produit.simple .cs-fp-photo{width:min(260px,70%,32vh);}
+  .cs-fiche-produit.simple .cs-fp-infos{flex:none;width:100%;align-items:center;text-align:center;}
+  .cs-fiche-produit.simple .cs-page .cs-fp-prix,.cs-fiche-produit.simple .cs-fp-prix{margin-left:0;}
+  .cs-fiche-produit.simple .cs-fp-rabais{z-index:6;text-align:left;}
+  /* Les rabais se déplient vers le haut : en bas, il n'y a plus de place. */
+  .cs-fiche-produit.simple .cs-fp-deroulant{top:auto;bottom:62px;align-items:flex-end;}
+  .cs-fiche-produit.simple .cs-fp-fermer{position:absolute;top:22px;right:22px;z-index:7;}
+  .cs-fiche-produit.simple .cs-fp-bas{flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+  .cs-fiche-produit.simple .cs-fp-gauche,.cs-fiche-produit.simple .cs-fp-droite{flex:none;width:min(460px,100%);max-width:none;min-height:0;}
+  .cs-page .cs-fiche-produit.simple .cs-fp-pave .cs-pave button{height:clamp(44px,8.4vh,80px);}
+  .cs-fiche-produit.simple .cs-fp-total{align-items:center;}
+  .cs-fiche-produit.simple .cs-fp-actions{justify-content:center;}
+  .cs-page .cs-fiche-produit.simple .cs-fp-actions .cs-gros{max-width:none;min-height:60px;}
+}
+
+/* Diviser le paiement. */
+.cs-page .cs-modes button.diviser{justify-content:center;min-height:64px;background:none;border:2px dashed rgba(var(--cs-w),.25);color:var(--text-dim);font-size:1.05rem;}
+.cs-part{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:14px;background:rgba(31,169,113,.18);font-weight:700;animation:cs-monte .25s ease-out;}
+.cs-part small{display:block;color:var(--text-dim);font-weight:500;}
+.cs-division-saisie{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.cs-division-saisie .cs-ecran{margin:0;}
+.cs-division-modes{display:flex;gap:8px;}
+.cs-page .cs-division-modes .cs-gros{flex:1;min-width:0;margin:0;padding:0 6px;font-size:1rem;}
+
+/* Couleur d'une catégorie. */
+.cs-page .cs-apercu-case{align-self:center;width:min(220px,100%);height:140px;flex:none;box-sizing:border-box;}
+.cs-teintes{display:flex;flex-direction:column;gap:14px;}
+.cs-pastilles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;justify-items:center;}
+.cs-page .cs-pastilles button{display:flex;align-items:center;justify-content:center;width:100%;max-width:52px;aspect-ratio:1;border-radius:50%;background:var(--p);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .2s;}
+.cs-page .cs-pastilles button.actif{transform:scale(1.1);box-shadow:0 0 0 3px var(--cs-panneau),0 0 0 5px var(--p);}
+.cs-page .cs-pastilles .gozly-icon{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+.cs-page .cs-pastilles button.libre{background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e);}
+.cs-pastilles .libre i{width:52%;height:52%;border-radius:50%;background:var(--p);box-shadow:0 0 0 3px var(--cs-panneau);}
+.cs-libre{display:flex;flex-direction:column;gap:14px;animation:cs-monte .25s ease-out;}
+.cs-nuancier{position:relative;height:clamp(150px,26vh,230px);border-radius:16px;touch-action:none;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--teinte));}
+.cs-arcenciel{position:relative;height:28px;margin:0 2px;border-radius:999px;touch-action:none;cursor:pointer;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);}
+.cs-nuancier i,.cs-arcenciel i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none;}
+.cs-arcenciel i{top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;}
+
+/* La barre du haut : date et heure. */
+.cs-page{padding-top:34px;}
+.cs-haut{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;box-sizing:border-box;background:var(--cs-panneau);border-bottom:1px solid rgba(var(--cs-w),.08);font-size:.9rem;font-weight:600;}
+.cs-haut span{color:var(--text-dim);}
+.cs-haut strong{color:var(--fg);font-variant-numeric:tabular-nums;}
+@media print{.cs-page.cs-page{padding-top:0;}}

@@ -1,9 +1,9 @@
 "use client";
 
 // Le rapport d'une journée : totaux, taxes, tiroir-caisse et transactions.
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { IconFlecheGauche, IconFlecheDroite, IconImprimante } from "@/components/icons/Pictogrammes";
-import { MODES, Pave, ajouterChiffre, argent, kilos, modeDe, nomMode, montantLigne, nomLigne, retirerChiffre } from "./outils";
+import { MODES, Pave, ajouterChiffre, argent, kilos, nomMode, partsDe, montantLigne, nomLigne, retirerChiffre } from "./outils";
 import { Fenetre } from "./fenetre";
 import { Calculatrice } from "./calculatrice";
 import { IconCalculatrice } from "./icone-calculatrice";
@@ -32,8 +32,8 @@ export function resumer(ventes) {
     tvq: somme(bonnes, "tvq"),
     arrondi: total - somme(bonnes, "total"),
     // Ce qui a été encaissé par mode de paiement, seulement ceux qui ont servi.
-    modes: MODES.map(([m, nom]) => [nom, somme(bonnes.filter((v) => modeDe(v) === m), "comptant")]).filter(([, t]) => t),
-    especes: somme(bonnes.filter((v) => modeDe(v) === "comptant"), "comptant"),
+    modes: MODES.map(([m, nom]) => [nom, somme(bonnes.flatMap(partsDe).filter((p) => p.mode === m), "encaisse")]).filter(([, t]) => t),
+    especes: somme(bonnes.flatMap(partsDe).filter((p) => p.mode === "comptant"), "encaisse"),
   };
 }
 
@@ -68,12 +68,12 @@ function FenetreVente({ vente, fermee, onImprimer, onAnnuler, onFermer }) {
         <Rangee nom="TPS" valeur={argent(vente.tps)} />
         <Rangee nom="TVQ" valeur={argent(vente.tvq)} />
         <Rangee nom="Total" valeur={argent(vente.comptant)} classe="grand" />
-        {modeDe(vente) === "comptant" ? (
-          <>
-            <Rangee nom="Comptant reçu" valeur={argent(vente.recu)} />
-            <Rangee nom="Monnaie rendue" valeur={argent(vente.recu - vente.comptant)} />
-          </>
-        ) : <Rangee nom="Paiement" valeur={nomMode(modeDe(vente))} />}
+        {partsDe(vente).map((p, i) => (p.mode === "comptant" ? (
+          <Fragment key={i}>
+            <Rangee nom="Comptant reçu" valeur={argent(p.recu)} />
+            <Rangee nom="Monnaie rendue" valeur={argent(p.recu - p.encaisse)} />
+          </Fragment>
+        ) : <Rangee key={i} nom={nomMode(p.mode)} valeur={argent(p.encaisse)} />))}
       </div>
       <button className="cs-secondaire pleine" onClick={() => onImprimer(vente)}><IconImprimante className="gozly-icon" /> Imprimer le reçu</button>
       {vente.annulee ? <div className="cs-annulee">Vente annulée</div> : fermee ? null : aConfirmer ? (

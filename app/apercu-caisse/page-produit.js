@@ -14,9 +14,10 @@ const COURBE = "cubic-bezier(.5,0,0,1)";
 const DUREE_SORTIE = 420;
 const COURBE_SORTIE = "cubic-bezier(.3,0,.2,1)";
 
-export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onNouveauRabais, onValider, onRetirer, onFermer }) {
+export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onValider, onRetirer, onFermer }) {
   const [brouillon, setBrouillon] = useState(() => ligne || {
     ...produit, qte: 1, prix: produit.variantes ? 0 : produit.prix, grammes: produit.kg ? 0 : undefined,
+    extras: undefined, // ceux du produit sont les choix offerts : aucun n’est coché d’avance
   });
   // Un produit au poids ou au montant ouvre tout de suite son pavé.
   const [champ, setChamp] = useState(() => (ligne ? null : produit.kg ? "grammes" : produit.montant ? "prix" : null));
@@ -94,7 +95,7 @@ export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onNou
   const fermerRabais = () => { setMenuRabais(false); setChamp((c) => (c === "rabais" ? null : c)); };
 
   return (
-    <section ref={page} className="cs-fiche-produit" style={{ "--c": couleur }}>
+    <section ref={page} className={"cs-fiche-produit" + (produit.variantes || produit.extras ? "" : " simple")} style={{ "--c": couleur }}>
       <div className="cs-fp-haut">
         <div className="cs-fp-photo"><IconBoite className="gozly-icon" /></div>
         <div className="cs-fp-infos">
@@ -112,7 +113,7 @@ export function PageProduit({ produit, ligne, origine, favoris, onFavoris, onNou
             {menuRabais && (
               <div className="cs-fp-deroulant">
                 <div className="cs-fp-menu">
-                  <ListeRabais valeur={brouillon.rabais} favoris={favoris} onFavoris={onFavoris} onNouveau={onNouveauRabais}
+                  <ListeRabais valeur={brouillon.rabais} favoris={favoris} onFavoris={onFavoris}
                     ouvert={perso} onOuvrir={() => { setPerso(!perso); if (champ === "rabais") setChamp(null); }}
                     type={type} actif={champ === "rabais"} onActiver={() => { neuf.current = true; setChamp(champ === "rabais" ? null : "rabais"); }}
                     onType={(t) => { setType(t); neuf.current = true; setBrouillon((b) => (b.rabais && !b.rabais.id ? { ...b, rabais: null } : b)); }}

@@ -28,8 +28,15 @@ export const MODES = [["comptant", "Comptant"], ["carte", "Carte"], ["cadeau", "
 export const modeDe = (vente) => vente.mode || "comptant";
 export const nomMode = (mode) => MODES.find(([m]) => m === mode)?.[1];
 
+// Les paiements d'une vente : plusieurs quand elle est divisée. « encaisse » est ce qui est payé, « recu » ce qui a été donné.
+export const partsDe = (v) => v.paiements || [{ mode: modeDe(v), encaisse: v.comptant, recu: v.recu, carte: v.carte, solde: v.solde }];
+export const monnaieDe = (v) => {
+  const dernier = partsDe(v).at(-1);
+  return dernier.mode === "comptant" ? dernier.recu - dernier.encaisse : 0;
+};
+
 // Plus de sous noirs au Canada : le comptant s'arrondit aux 5 cents.
-const arrondiComptant = (c) => Math.round(c / 5) * 5;
+export const arrondiComptant = (c) => Math.round(c / 5) * 5;
 
 export function calculer(panier, rabaisPanier) {
   let brut = 0, net = 0, netTaxable = 0;

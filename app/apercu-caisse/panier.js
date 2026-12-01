@@ -92,7 +92,7 @@ export function Ligne({ ligne, onOuvrir, onRetirer }) {
 }
 
 // Menu « ⋯ » : une liste d'options ; choisir « Rabais » ouvre son contenu.
-export function MenuPanier({ rabais, onRabais, favoris, onFavoris, onNouveauRabais, vide, nbPaniers, onEnregistrer, onPaniers, nbCommandes, onCommandes, onVider }) {
+export function MenuPanier({ rabais, onRabais, favoris, onFavoris, vide, nbPaniers, onEnregistrer, onPaniers, nbCommandes, onCommandes, onVider }) {
   const [etat, setEtat] = useState("ferme"); // ferme | ouvert | sortie
   const [vue, setVue] = useState("liste"); // liste | rabais
   const [type, setType] = useState("%");
@@ -164,7 +164,7 @@ export function MenuPanier({ rabais, onRabais, favoris, onFavoris, onNouveauRaba
                 <button className="cs-retour" onClick={() => { setVue("liste"); setClavier(false); }}>
                   <IconFlecheGauche className="gozly-icon" /> Rabais
                 </button>
-                <ListeRabais valeur={rabais} favoris={favoris} onFavoris={onFavoris} onNouveau={onNouveauRabais}
+                <ListeRabais valeur={rabais} favoris={favoris} onFavoris={onFavoris}
                   ouvert={perso} onOuvrir={() => { setPerso(!perso); setClavier(false); }}
                   type={type} actif={clavier} onActiver={() => { neuf.current = true; setClavier(!clavier); }}
                   onType={(t) => { setType(t); neuf.current = true; if (rabais && !rabais.id) onRabais(null); }}

@@ -1,14 +1,15 @@
 "use client";
 
-// Le catalogue : la liste des produits et des rabais enregistrés.
+// Le catalogue : les produits, les rabais enregistrés et les catégories.
 import { useState } from "react";
 import { IconCrayon, IconLoupe, IconPlus, IconX } from "@/components/icons/Pictogrammes";
 import { argent, correspond, nomRabais } from "./outils";
 import { CATEGORIES, PRODUITS } from "./donnees";
 import { SelecteurPage } from "./selecteur";
 import { PageEditionProduit } from "./produits";
+import { PageEditionCategorie } from "./categories";
 
-const PAGES = [["produits", "Produits"], ["rabais", "Rabais"]];
+const PAGES = [["produits", "Produits"], ["rabais", "Rabais"], ["categories", "Catégories"]];
 
 function prixListe(p) {
   if (p.montant) return "Au montant";
@@ -16,10 +17,12 @@ function prixListe(p) {
   return `${argent(p.prix)}${p.kg ? " / kg" : ""}`;
 }
 
-export function Catalogue({ onProduits, favoris, onFavoris, onNouveauRabais }) {
+export function Catalogue({ onCategories, onProduits, favoris, onFavoris, onNouveauRabais }) {
   const [page, setPage] = useState("produits");
   const [recherche, setRecherche] = useState("");
   const [edition, setEdition] = useState(null); // {} : un nouveau produit
+  const [categorie, setCategorie] = useState(null); // {} : une nouvelle catégorie
+  const nbDans = (id) => PRODUITS.filter((p) => p.cat === id).length;
   const produits = PRODUITS.filter((p) => correspond(p, recherche)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
   return (
@@ -52,6 +55,19 @@ export function Catalogue({ onProduits, favoris, onFavoris, onNouveauRabais }) {
             {!produits.length && <div className="cs-aucun">Aucun produit</div>}
           </div>
         </div>
+      ) : page === "categories" ? (
+        <div key="categories" className="cs-editeur">
+          <div className="cs-liste-catalogue">
+            {CATEGORIES.map((c) => (
+              <button key={c.id} className="cs-article" style={{ "--c": c.couleur }} onClick={() => setCategorie(c)}>
+                <span>{c.nom}<small>{nbDans(c.id)} produit{nbDans(c.id) > 1 ? "s" : ""}</small></span>
+                <IconCrayon className="gozly-icon" />
+              </button>
+            ))}
+            {!CATEGORIES.length && <div className="cs-aucun">Aucune catégorie</div>}
+          </div>
+          <button className="cs-rabais-ajouter" onClick={() => setCategorie({})}><IconPlus className="gozly-icon" /> Nouvelle catégorie</button>
+        </div>
       ) : (
         <div key="rabais" className="cs-editeur">
           <div className="cs-liste-catalogue">
@@ -72,6 +88,11 @@ export function Catalogue({ onProduits, favoris, onFavoris, onNouveauRabais }) {
       <PageEditionProduit produit={edition} onFermer={() => setEdition(null)}
         onValider={(p) => { onProduits(edition.id ? PRODUITS.map((x) => (x.id === p.id ? p : x)) : [...PRODUITS, p]); setEdition(null); setRecherche(""); }}
         onSupprimer={edition.id ? () => { onProduits(PRODUITS.filter((x) => x.id !== edition.id)); setEdition(null); } : null} />
+    )}
+    {categorie && (
+      <PageEditionCategorie categorie={categorie} nbProduits={categorie.id ? nbDans(categorie.id) : 0} onFermer={() => setCategorie(null)}
+        onValider={(c) => { onCategories(categorie.id ? CATEGORIES.map((x) => (x.id === c.id ? c : x)) : [...CATEGORIES, c]); setCategorie(null); }}
+        onSupprimer={categorie.id ? () => { onCategories(CATEGORIES.filter((x) => x.id !== categorie.id)); setCategorie(null); } : null} />
     )}
     </>
   );

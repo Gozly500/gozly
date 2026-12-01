@@ -52,7 +52,7 @@ export function ListeRabais({ valeur, onChoisir, favoris, onFavoris, onNouveau, 
           </button>
         </div>
       ))}
-      <button className="cs-rabais-ajouter" onClick={onNouveau}><IconPlus className="gozly-icon" /> Ajouter un rabais</button>
+      {onNouveau && <button className="cs-rabais-ajouter" onClick={onNouveau}><IconPlus className="gozly-icon" /> Ajouter un rabais</button>}
     </div>
   );
 }

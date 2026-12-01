@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Pave, argent, nomMode } from "./outils";
 import { Fenetre } from "./fenetre";
 
-export function FenetreModes({ modes, totaux, onChoisir, onFermer }) {
+export function FenetreModes({ modes, totaux, onChoisir, onDiviser, onFermer }) {
   return (
     <Fenetre titre="Mode de paiement" onFermer={onFermer}>
       <div className="cs-modes">
@@ -17,6 +17,7 @@ export function FenetreModes({ modes, totaux, onChoisir, onFermer }) {
             <strong>{argent(m === "comptant" ? totaux.comptant : totaux.total)}</strong>
           </button>
         ))}
+        <button className="diviser" style={{ "--n": modes.length }} onClick={onDiviser}><span>Diviser le paiement</span></button>
       </div>
     </Fenetre>
   );
@@ -28,6 +29,8 @@ export function FenetreCadeau({ du, soldes, onPayer, onFermer }) {
   const [numero, setNumero] = useState("");
   const solde = numero.length === LONGUEUR ? soldes[numero] : undefined;
   const complet = numero.length === LONGUEUR;
+  // Un solde trop petit paie ce qu'il peut ; le reste se paie autrement.
+  const paye = Math.min(du, solde || 0);
   const assez = solde >= du;
 
   return (
@@ -36,12 +39,12 @@ export function FenetreCadeau({ du, soldes, onPayer, onFermer }) {
       <div className="cs-ecran cs-numero"><strong>{numero || "Numéro"}</strong></div>
       {complet && (
         <div className={"cs-ecart " + (assez ? "bon" : "mauvais")}>
-          <span>{solde === undefined ? "Carte introuvable" : assez ? "Solde" : "Solde insuffisant"}</span>
+          <span>{solde === undefined ? "Carte introuvable" : assez ? "Solde" : solde ? "Solde partiel" : "Carte vide"}</span>
           <strong>{solde === undefined ? "" : argent(solde)}</strong>
         </div>
       )}
       <Pave onChiffre={(c) => setNumero((n) => (n + c).slice(0, LONGUEUR))} onEfface={() => setNumero((n) => n.slice(0, -1))} />
-      <button className="cs-gros" disabled={!assez} onClick={() => onPayer(numero)}>Terminer</button>
+      <button className="cs-gros" disabled={!paye} onClick={() => onPayer(numero, paye)}>{paye && !assez ? `Payer ${argent(paye)}` : "Terminer"}</button>
     </Fenetre>
   );
 }

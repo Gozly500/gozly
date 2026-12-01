@@ -1,7 +1,8 @@
 "use client";
 
 // Le reçu du client, et les informations du commerce qui y paraissent.
-import { argent, kilos, modeDe, montantLigne, nomLigne, nomMode } from "./outils";
+import { Fragment } from "react";
+import { argent, kilos, montantLigne, nomLigne, nomMode, partsDe } from "./outils";
 
 export const COMMERCE_DEPART = { nom: "", adresse: "", telephone: "", tps: "", tvq: "", message: "Merci de votre visite !" };
 
@@ -38,9 +39,13 @@ export function Recu({ vente, commerce, apercu }) {
       <div><span>TPS</span><span>{argent(vente.tps)}</span></div>
       <div><span>TVQ</span><span>{argent(vente.tvq)}</span></div>
       <div className="gras"><span>Total</span><span>{argent(vente.comptant)}</span></div>
-      <div><span>{nomMode(modeDe(vente))}</span><span>{argent(vente.recu)}</span></div>
-      {modeDe(vente) === "comptant" && <div><span>Monnaie</span><span>{argent(vente.recu - vente.comptant)}</span></div>}
-      {modeDe(vente) === "cadeau" && <div><span>Solde de la carte</span><span>{argent(vente.solde)}</span></div>}
+      {partsDe(vente).map((p, i) => (
+        <Fragment key={i}>
+          <div><span>{nomMode(p.mode)}</span><span>{argent(p.recu)}</span></div>
+          {p.mode === "comptant" && <div><span>Monnaie</span><span>{argent(p.recu - p.encaisse)}</span></div>}
+          {p.mode === "cadeau" && <div><span>Solde de la carte</span><span>{argent(p.solde)}</span></div>}
+        </Fragment>
+      ))}
       {commerce.message && <footer>{commerce.message}</footer>}
     </div>
   );

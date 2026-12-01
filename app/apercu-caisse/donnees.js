@@ -89,6 +89,10 @@ export function remplacerProduits(liste) {
   PRODUITS.splice(0, PRODUITS.length, ...liste);
 }
 
+export function remplacerCategories(liste) {
+  CATEGORIES.splice(0, CATEGORIES.length, ...liste);
+}
+
 // Cartes-cadeaux fictives : numéro -> solde.
 export const CARTES_CADEAUX = { "1001": 10000, "1002": 1000 };
 
