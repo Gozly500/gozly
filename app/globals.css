@@ -5086,3 +5086,8 @@ html:not([data-theme="clair"]):not([data-theme="sobre"]) :is(.widget-card.drag-o
 .cc-total strong{font-size:32px;}
 .cc-ligne{width:100%;text-align:left;color:var(--text);font:inherit;background:none;border-width:0 0 1px;cursor:pointer;}
 .cc-vide{padding:18px;color:var(--text-dim);}
+/* Kiosque en thème clair : boutons des coins et menu « ⋯ » foncés avec icône blanche. */
+[data-theme="clair"]{--coin-fond:var(--side,#23244a);--coin-texte:#fff;}
+[data-theme="clair"] .cmd-menu{--fg:#fff;--w:255,255,255;background:var(--coin-fond);border-color:transparent;}
+.cc-global .modal-overlay{z-index:950;}
+.cc-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:950;margin:0;padding:12px 22px;border-radius:999px;background:#157a4c;color:#fff;font-weight:700;white-space:nowrap;}

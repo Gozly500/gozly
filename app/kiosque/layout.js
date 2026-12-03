@@ -1,6 +1,7 @@
 import KiosqueThemeAppliqueur from "@/components/kiosque/KiosqueThemeAppliqueur";
 import { LangueProvider } from "@/components/moi/LangueContext";
 import EcranVerrouillageNip from "@/components/kiosque/EcranVerrouillageNip";
+import ScanCarteGlobal from "@/components/cartes/ScanCarteGlobal";
 import GardeKiosqueEpingle from "@/components/kiosque/GardeKiosqueEpingle";
 
 export const metadata = {
@@ -21,6 +22,7 @@ export default function KiosqueLayout({ children }) {
       <KiosqueThemeAppliqueur />
       <LangueProvider>
         {children}
+        <ScanCarteGlobal />
         <GardeKiosqueEpingle />
         <EcranVerrouillageNip />
       </LangueProvider>

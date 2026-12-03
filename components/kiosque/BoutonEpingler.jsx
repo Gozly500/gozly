@@ -46,8 +46,8 @@ export default function BoutonEpingler({ mode = "off", onChoix, style }) {
           fontSize: "14px",
           fontWeight: 600,
           // Couleurs pleines (mélange du texte et du fond) plutôt que de l'opacité, qui ferait voir les calques des icônes.
-          background: epingle ? "var(--violet, #8a56fe)" : "color-mix(in srgb, var(--text, #ffffff) 14%, var(--navy, #0d0d3f))",
-          color: epingle ? "#fff" : "color-mix(in srgb, var(--text, #ffffff) 70%, var(--navy, #0d0d3f))",
+          background: epingle ? "var(--violet, #8a56fe)" : "var(--coin-fond, color-mix(in srgb, var(--text, #ffffff) 14%, var(--navy, #0d0d3f)))",
+          color: epingle ? "#fff" : "var(--coin-texte, color-mix(in srgb, var(--text, #ffffff) 70%, var(--navy, #0d0d3f)))",
           ...style,
         }}
       >

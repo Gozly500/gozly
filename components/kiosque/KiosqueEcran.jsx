@@ -39,8 +39,9 @@ const BOUTON_COIN = {
   justifyContent: "center",
   borderRadius: "50%",
   // Couleurs pleines (mélange du texte et du fond) plutôt que de l'opacité, qui ferait voir les calques des icônes.
-  background: "color-mix(in srgb, var(--text, #ffffff) 14%, var(--navy, #0d0d3f))",
-  color: "color-mix(in srgb, var(--text, #ffffff) 62%, var(--navy, #0d0d3f))",
+  // --coin-* : posées par le thème clair (globals.css) pour garder le contraste.
+  background: "var(--coin-fond, color-mix(in srgb, var(--text, #ffffff) 14%, var(--navy, #0d0d3f)))",
+  color: "var(--coin-texte, color-mix(in srgb, var(--text, #ffffff) 62%, var(--navy, #0d0d3f)))",
   fontSize: "22px",
   textDecoration: "none",
 };
