@@ -17,7 +17,7 @@ export default function DemandeReapproSection({ entrepriseId }) {
 
   useEffect(() => {
     load();
-    const interval = setInterval(loadListe, 8000);
+    const interval = setInterval(() => document.visibilityState === "visible" && loadListe(), 30000);
     return () => clearInterval(interval);
   }, [entrepriseId]);
 

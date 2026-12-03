@@ -21,7 +21,7 @@ export default function TemperatureEmploye() {
   useEffect(() => {
     charger();
     // Rafraîchit les relevés des collègues sans écraser ce qui est en train d'être saisi.
-    const id = setInterval(() => charger({ silencieux: true }), 30000);
+    const id = setInterval(() => document.visibilityState === "visible" && charger({ silencieux: true }), 30000);
     return () => clearInterval(id);
   }, []);
 

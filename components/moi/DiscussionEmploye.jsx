@@ -212,7 +212,7 @@ export default function DiscussionEmploye() {
   useEffect(() => {
     if (!activeId) return;
     chargerMessages(activeId);
-    pollRef.current = setInterval(() => chargerMessages(activeId), 4000);
+    pollRef.current = setInterval(() => document.visibilityState === "visible" && chargerMessages(activeId), 6000);
     return () => clearInterval(pollRef.current);
   }, [activeId]);
 

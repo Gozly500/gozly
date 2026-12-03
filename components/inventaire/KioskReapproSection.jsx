@@ -15,7 +15,7 @@ export default function KioskReapproSection({ entrepriseId }) {
 
   useEffect(() => {
     load();
-    const interval = setInterval(load, 6000);
+    const interval = setInterval(() => document.visibilityState === "visible" && load(), 30000);
     return () => clearInterval(interval);
   }, [entrepriseId]);
 
