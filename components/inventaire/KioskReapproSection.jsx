@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import { useLangue } from "@/components/moi/LangueContext";
 import { IconCrochet } from "@/components/icons/Pictogrammes";
 import { useT } from "@/components/LangProvider";
@@ -15,9 +16,9 @@ export default function KioskReapproSection({ entrepriseId }) {
 
   useEffect(() => {
     load();
-    const interval = setInterval(() => document.visibilityState === "visible" && load(), 30000);
-    return () => clearInterval(interval);
   }, [entrepriseId]);
+
+  useSignalDirect(entrepriseId && `reappro:${entrepriseId}`, load);
 
   async function load() {
     const { data } = await supabase

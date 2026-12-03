@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import { useT } from "@/components/LangProvider";
 
 export default function DemandeReapproSection({ entrepriseId }) {
@@ -17,9 +18,9 @@ export default function DemandeReapproSection({ entrepriseId }) {
 
   useEffect(() => {
     load();
-    const interval = setInterval(() => document.visibilityState === "visible" && loadListe(), 30000);
-    return () => clearInterval(interval);
   }, [entrepriseId]);
+
+  useSignalDirect(entrepriseId && `reappro:${entrepriseId}`, loadListe);
 
   async function load() {
     setLoading(true);
