@@ -11,6 +11,7 @@ import { CalendrierPlage } from "@/components/saisie/PanneauxSaisie";
 import { useAnimationCartes } from "@/lib/useAnimationCartes";
 import { LangueProvider, useLangue } from "@/components/moi/LangueContext";
 import { chargerProduitsInventaire, chargerCategoriesInventaire, creerCommandeManuelle, modifierCommandeManuelle, retirerCommandeManuelle } from "@/lib/commandesNouvelle";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import { synchroniserCommandes, changerEtapeCommande, imprimerCommande, impressionActive, annulerCommande, modifierCommandeEnLigne, planifierSynchro } from "@/lib/commandesClient";
 import { estOuvertMaintenant } from "@/lib/horairesOuverture";
 import { COLONNES_WIX, etapeDuStatutWix, colonneWix, statutSuivantWix, statutPrecedentWix, typeCommande, motAcceptee } from "@/lib/statutsWix";
@@ -313,6 +314,11 @@ export default function CommandesKioskContent() {
       arreter();
     };
   }, [entrepriseId, charger, chargerAvenir]);
+
+  useSignalDirect(entrepriseId && `commandes:${entrepriseId}`, () => {
+    charger();
+    chargerAvenir();
+  });
 
   useEffect(() => {
     if (entrepriseId) impressionActive(entrepriseId).then(setImprimanteActive);

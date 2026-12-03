@@ -11,6 +11,7 @@ import EmplacementSelect from "@/components/EmplacementSelect";
 import { getEmplacementSelectionne, setEmplacementSelectionne } from "@/lib/entreprise";
 import { commandeDeSuccursale } from "@/lib/commandesSuccursale";
 import { changerEtapeCommande, imprimerCommande, impressionActive, mettreAJourTachesCommandes, planifierSynchro } from "@/lib/commandesClient";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import { motAcceptee } from "@/lib/statutsWix";
 import { estOuvertMaintenant } from "@/lib/horairesOuverture";
 import {
@@ -131,6 +132,8 @@ export default function CommandesGestion() {
       () => charger()
     );
   }, [synchroniser, charger]);
+
+  useSignalDirect(entrepriseId && `commandes:${entrepriseId}`, () => charger());
 
   useEffect(() => {
     impressionActive(entrepriseId).then(setImprimanteActive);

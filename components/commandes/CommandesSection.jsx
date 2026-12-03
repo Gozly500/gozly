@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { annulerCommande, changerEtapeCommande, imprimerCommande, impressionActive, mettreAJourTachesCommandes, planifierSynchro } from "@/lib/commandesClient";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import { motAcceptee } from "@/lib/statutsWix";
 import { estOuvertMaintenant } from "@/lib/horairesOuverture";
 import { supabase } from "@/lib/supabaseClient";
@@ -130,6 +131,8 @@ export default function CommandesSection({ entrepriseId }) {
       () => charger()
     );
   }, [synchroniser, charger]);
+
+  useSignalDirect(entrepriseId && `commandes:${entrepriseId}`, () => charger());
 
   useEffect(() => {
     supabase
