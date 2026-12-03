@@ -24,6 +24,10 @@ export default function InstallationLogiciel({ logiciel }) {
     try {
       const r = await fetch(`/api/logiciels/${logiciel}?telecharger=1`, { headers: { Authorization: `Bearer ${session.current.access_token}` } });
       const json = await r.json().catch(() => ({}));
+      if (json.code === "verification") {
+        window.location.replace("/verification-caisse");
+        return;
+      }
       if (!r.ok || !json.url) {
         setCode(json.code || `http_${r.status}`);
         setEtat("erreur");

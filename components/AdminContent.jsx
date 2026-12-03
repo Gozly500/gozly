@@ -10,6 +10,7 @@ import DiscordSection from "@/components/admin/DiscordSection";
 import SupportSection from "@/components/admin/SupportSection";
 import AnnoncesSiteSection from "@/components/admin/AnnoncesSiteSection";
 import PopupsAppSection from "@/components/admin/PopupsAppSection";
+import VerificationsCaisseSection from "@/components/admin/VerificationsCaisseSection";
 import AbonnementsSection from "@/components/admin/AbonnementsSection";
 import { IconBouclier, IconCarte, IconDiscord, IconFlecheGauche, IconMegaphone, IconMessage, IconProfils } from "@/components/icons/Pictogrammes";
 
@@ -29,6 +30,7 @@ const SOUS_MENUS = {
     { id: "contact", label: "Formulaire de contact" },
     { id: "developpeurs", label: "Demandes développeur" },
     { id: "apps", label: "Apps développeur" },
+    { id: "caisse", label: "Vérifications caisse" },
   ],
   annonces: [
     { id: "site", label: "Annonces du site" },
@@ -51,7 +53,7 @@ export default function AdminContent() {
   const [sous, setSous] = useState(null);
   const [sens, setSens] = useState("avant"); // sens de l'animation de la barre latérale
   const [ticketsOuverts, setTicketsOuverts] = useState(0);
-  const [nonTraites, setNonTraites] = useState({ contact: 0, developpeurs: 0, apps: 0 });
+  const [nonTraites, setNonTraites] = useState({ contact: 0, developpeurs: 0, apps: 0, caisse: 0 });
 
   useEffect(() => {
     let ignore = false;
@@ -103,7 +105,7 @@ export default function AdminContent() {
         const res = await fetch("/api/admin/compteurs", { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
-        if (!ignore) setNonTraites({ contact: json.contact || 0, developpeurs: json.developpeurs || 0, apps: json.apps || 0 });
+        if (!ignore) setNonTraites({ contact: json.contact || 0, developpeurs: json.developpeurs || 0, apps: json.apps || 0, caisse: json.caisse || 0 });
       } catch {}
     }
     compter();
@@ -156,7 +158,7 @@ export default function AdminContent() {
                 }}
               >
                 <span className="icon">{tab.Icone ? <tab.Icone className="gozly-icon" /> : tab.icon}</span> {tab.label}
-                {tab.id === "support" && ticketsOuverts + nonTraites.contact + nonTraites.developpeurs + nonTraites.apps > 0 && <span className="admin-point" aria-label="Nouveau" />}
+                {tab.id === "support" && ticketsOuverts + nonTraites.contact + nonTraites.developpeurs + nonTraites.apps + nonTraites.caisse > 0 && <span className="admin-point" aria-label="Nouveau" />}
               </button>
             ))
           ) : (
@@ -183,7 +185,8 @@ export default function AdminContent() {
                     ((item.id === "tickets" && ticketsOuverts > 0) ||
                       (item.id === "contact" && nonTraites.contact > 0) ||
                       (item.id === "developpeurs" && nonTraites.developpeurs > 0) ||
-                      (item.id === "apps" && nonTraites.apps > 0)) && <span className="admin-point" aria-label="Nouveau" />}
+                      (item.id === "apps" && nonTraites.apps > 0) ||
+                      (item.id === "caisse" && nonTraites.caisse > 0)) && <span className="admin-point" aria-label="Nouveau" />}
                 </button>
               ))}
             </>
@@ -194,7 +197,7 @@ export default function AdminContent() {
       <div className="settings-panel">
         {activeTab === "clients" && <ClientsSection />}
         {activeTab === "abonnements" && <AbonnementsSection />}
-        {activeTab === "support" && <SupportSection sous={sous} />}
+        {activeTab === "support" && (sous === "caisse" ? <VerificationsCaisseSection /> : <SupportSection sous={sous} />)}
         {activeTab === "annonces" && (sous === "popups" ? <PopupsAppSection /> : <AnnoncesSiteSection />)}
         {activeTab === "discord" && <DiscordSection sous={sous} />}
         {activeTab === "admins" && <AdminsSection currentEmail={email} />}

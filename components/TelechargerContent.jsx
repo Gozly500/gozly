@@ -60,7 +60,7 @@ export default function TelechargerContent({ logiciel, compact = false }) {
     );
   } else {
     action = (
-      <Link href={pageInstallation} className="submit-btn">
+      <Link href={logiciel === "caisse" ? "/verification-caisse" : pageInstallation} className="submit-btn">
         {t(android ? "tele.btn.android" : "tele.btn")}
       </Link>
     );

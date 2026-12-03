@@ -17,7 +17,7 @@ export function generateStaticParams() {
   return Object.values(LOGICIELS).map((l) => ({ logiciel: l.slug }));
 }
 
-const ICONES = { conex: "/logiciels/conex.svg", texte: "/logiciels/texte.svg", calky: "/logiciels/calky.svg", kiosque: "/icone-kiosque-512.png", "kiosque-pc": "/icone-kiosque-512.png" };
+const ICONES = { caisse: "/logiciels/caisse.png", conex: "/logiciels/conex.svg", texte: "/logiciels/texte.svg", calky: "/logiciels/calky.svg", kiosque: "/icone-kiosque-512.png", "kiosque-pc": "/icone-kiosque-512.png" };
 
 // Page d'installation d'un logiciel : on y arrive en cliquant sur « Télécharger ». Le téléchargement démarre ici, et les étapes
 // pour l'installer s'affichent en même temps. Les étapes dépendent de la plateforme (Windows ou Android).
@@ -48,7 +48,7 @@ export default function InstallationPage({ params }) {
             alt=""
             width="96"
             height="96"
-            style={kiosque ? { borderRadius: "24px" } : undefined}
+            style={kiosque || cle === "caisse" ? { borderRadius: "24px" } : undefined}
           />
           <h1>{t("inst.titre", { nom })}</h1>
           <p className="inst-sous">{t(android ? "inst.sous.android" : "inst.sous")}</p>
@@ -68,7 +68,7 @@ export default function InstallationPage({ params }) {
             </ol>
           </div>
 
-          <Link href={kiosque ? "/logiciels" : `/telecharger#${slug}`} className="inst-retour">
+          <Link href={kiosque || cle === "caisse" ? "/logiciels" : `/telecharger#${slug}`} className="inst-retour">
             <Pictos texte={t("inst.retour")} />
           </Link>
         </div>
