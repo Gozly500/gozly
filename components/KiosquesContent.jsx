@@ -7,8 +7,8 @@ import DashSidebar from "@/components/DashSidebar";
 import { supabase } from "@/lib/supabaseClient";
 import { resoudreEntrepriseActive } from "@/lib/entreprise";
 import { MODULES } from "@/lib/modules";
-import { KIOSQUES } from "@/lib/kiosques";
-import { IconEcran } from "@/components/icons/Pictogrammes";
+import { KIOSQUES, kiosqueDisponible, integrationsPourKiosques } from "@/lib/kiosques";
+import { IconEcran, IconCarte } from "@/components/icons/Pictogrammes";
 import { useT } from "@/components/LangProvider";
 
 // Tous les écrans kiosque de l'entreprise, au même endroit (un par module actif qui en a un).
@@ -54,7 +54,8 @@ export default function KiosquesContent() {
       setEntrepriseId(eid);
       if (eid) {
         const { data } = await supabase.from("modules_actifs").select("module").eq("entreprise_id", eid);
-        if (!ignore) setActifs((data || []).map((m) => m.module));
+        const extra = await integrationsPourKiosques(supabase, eid);
+        if (!ignore) setActifs([...(data || []).map((m) => m.module), ...extra]);
       }
       setChecking(false);
     });
@@ -78,7 +79,7 @@ export default function KiosquesContent() {
   }
 
   const displayName = user?.user_metadata?.full_name || user?.user_metadata?.entreprise || user?.email;
-  const disponibles = KIOSQUES.filter((k) => actifs.includes(k.module));
+  const disponibles = KIOSQUES.filter((k) => kiosqueDisponible(k, actifs));
 
   return (
     <div className="dash-layout">
@@ -112,7 +113,9 @@ export default function KiosquesContent() {
                 const module = MODULES.find((m) => m.id === k.module);
                 return (
                   <div className="admin-row" key={k.id} style={{ justifyContent: "flex-start", gap: "14px" }}>
-                    {module?.image ? (
+                    {k.integration ? (
+                      <span style={{ fontSize: "28px", flexShrink: 0 }}><IconCarte className="gozly-icon" /></span>
+                    ) : module?.image ? (
                       <img src={module.image} alt="" width={44} height={44} style={{ flexShrink: 0, borderRadius: "10px" }} />
                     ) : (
                       <span style={{ fontSize: "28px", flexShrink: 0 }}>{module?.icon || <IconEcran className="gozly-icon" />}</span>

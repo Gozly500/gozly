@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { resoudreEntrepriseActive } from "@/lib/entreprise";
+import { integrationsPourKiosques } from "@/lib/kiosques";
 
 // Entreprise active de la tablette et ses modules actifs (null tant que ce n'est pas lu).
 export function useEntrepriseKiosque() {
@@ -15,7 +16,8 @@ export function useEntrepriseKiosque() {
       const { entrepriseId } = await resoudreEntrepriseActive(supabase);
       if (!entrepriseId || ignore) return;
       const { data } = await supabase.from("modules_actifs").select("module").eq("entreprise_id", entrepriseId);
-      if (!ignore) setEtat({ entrepriseId, modules: (data || []).map((m) => m.module) });
+      const extra = await integrationsPourKiosques(supabase, entrepriseId);
+      if (!ignore) setEtat({ entrepriseId, modules: [...(data || []).map((m) => m.module), ...extra] });
     });
     return () => {
       ignore = true;

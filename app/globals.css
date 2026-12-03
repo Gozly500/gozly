@@ -5055,3 +5055,34 @@ html:not([data-theme="clair"]):not([data-theme="sobre"]) :is(.widget-card.drag-o
 .caisseV-declare input{margin-top:3px;}
 .caisseV-statut{font-weight:600;text-align:center;}
 .caisseV .submit-btn:disabled{opacity:.5;cursor:default;}
+
+/* Cartes-cadeaux. */
+.cc-grosse.gozly-icon{width:120px;height:120px;}
+.cc-ok{font-size:22px;font-weight:700;color:#3ddc97;}
+.cc-fenetre{text-align:center;max-height:94vh;}
+.cc-x{background:none;border:0;color:var(--text);cursor:pointer;}
+.cc-code{color:var(--text-dim);text-align:left;overflow-wrap:anywhere;}
+.cc-solde{font-size:46px;font-weight:800;margin:10px 0;}
+.cc-dispo{color:var(--text-dim);}
+.cc-reste{color:#e8912d;font-weight:700;}
+.cc-erreur{color:#ff7b8f;font-weight:600;}
+.cc-boutons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.cc-boutons .submit-btn,.cc-plein{width:auto;}
+.cc-plein{margin-top:14px;min-width:200px;}
+.cc-boutons .submit-btn:disabled,.cc-plein:disabled{opacity:.45;}
+.cc-rouge{background:#d6455d;}
+.cc-secondaire,.cc-onglets button{padding:9px 16px;border-radius:999px;border:1px solid rgba(var(--w),.18);background:rgba(var(--w),.07);color:var(--text);font:inherit;cursor:pointer;}
+.cc-onglets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.cc-onglets button.actif{border-color:var(--violet);background:rgba(122,63,224,.3);}
+.cc-pave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto;}
+.cc-pave button{height:54px;border-radius:14px;border:0;background:rgba(var(--w),.09);color:var(--text);font:inherit;font-size:22px;cursor:pointer;}
+.cc-historique{list-style:none;padding:0;margin:18px 0;text-align:left;}
+.cc-historique li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(var(--w),.1);}
+.cc-historique small{flex:1;color:var(--text-dim);align-self:center;}
+.cc-supprimer{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:#ff7b8f;font:inherit;cursor:pointer;}
+.cc-nip{display:block;margin:0 auto 14px;width:160px;padding:12px;border-radius:14px;border:1px solid rgba(var(--w),.18);background:rgba(var(--w),.07);color:var(--text);text-align:center;font-size:20px;}
+.cc-total{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;}
+.cc-total small{display:block;color:var(--text-dim);}
+.cc-total strong{font-size:32px;}
+.cc-ligne{width:100%;text-align:left;color:var(--text);font:inherit;background:none;border-width:0 0 1px;cursor:pointer;}
+.cc-vide{padding:18px;color:var(--text-dim);}

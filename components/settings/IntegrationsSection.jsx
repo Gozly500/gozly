@@ -9,6 +9,7 @@ import PageIA from "@/components/settings/PageIA";
 import EnteteIntegration from "@/components/settings/EnteteIntegration";
 import MagasinIntegrations from "@/components/settings/MagasinIntegrations";
 import { catalogue } from "@/lib/integrationsCatalogue";
+import CartesListe from "@/components/cartes/CartesListe";
 import PageAppTierce from "@/components/settings/PageAppTierce";
 import { useT } from "@/components/LangProvider";
 
@@ -533,6 +534,14 @@ export default function IntegrationsSection({ entrepriseId, vue = "magasin", ins
     if (!service.disponible) return renderBientotDisponible(service);
     if (service.id.startsWith("app:")) return <PageAppTierce key={service.id} id={service.id} entrepriseId={entrepriseId} />;
     if (service.id === "wix") return <div key={service.id}>{renderWix()}</div>;
+    if (service.id === "cartes-cadeaux") {
+      return (
+        <div key={service.id}>
+          <EnteteIntegration id="cartes-cadeaux" />
+          <CartesListe entrepriseId={entrepriseId} />
+        </div>
+      );
+    }
     if (service.id === "nethris") return <div key={service.id}>{renderNethris()}</div>;
     if (service.id === "onedrive") return <div key={service.id}>{renderStockage("microsoft")}</div>;
     if (service.id === "google-drive") return <div key={service.id}>{renderStockage("google")}</div>;

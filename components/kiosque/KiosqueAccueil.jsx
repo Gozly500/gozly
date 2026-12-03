@@ -7,7 +7,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { resoudreEntrepriseActive } from "@/lib/entreprise";
 import { MODULES } from "@/lib/modules";
-import { KIOSQUES } from "@/lib/kiosques";
+import { KIOSQUES, kiosqueDisponible, integrationsPourKiosques } from "@/lib/kiosques";
+import { IconCarte } from "@/components/icons/Pictogrammes";
 import { useLangue } from "@/components/moi/LangueContext";
 import ListeKiosques from "@/components/kiosque/ListeKiosques";
 
@@ -73,9 +74,10 @@ export default function KiosqueAccueil() {
           supabase.from("entreprises").select("nom").eq("id", eid).maybeSingle(),
           supabase.from("modules_actifs").select("module").eq("entreprise_id", eid),
         ]);
+        const extra = await integrationsPourKiosques(supabase, eid);
         if (ignore) return;
         setEntrepriseNom(ent?.nom || "");
-        setActifs((mods || []).map((m) => m.module));
+        setActifs([...(mods || []).map((m) => m.module), ...extra]);
       }
       setEtat("liste");
     });
@@ -142,7 +144,7 @@ export default function KiosqueAccueil() {
     );
   }
 
-  const disponibles = KIOSQUES.filter((k) => actifs.includes(k.module));
+  const disponibles = KIOSQUES.filter((k) => kiosqueDisponible(k, actifs));
 
   return (
     <div className="kiosk-screen">
@@ -157,7 +159,7 @@ export default function KiosqueAccueil() {
             t={t}
             kiosques={disponibles.map((k) => {
               const module = MODULES.find((m) => m.id === k.module);
-              return { id: k.id, nom: t(`kq.k.${k.id}.nom`), desc: t(`kq.k.${k.id}.desc`), image: module?.image, icon: module?.icon };
+              return { id: k.id, nom: t(`kq.k.${k.id}.nom`), desc: t(`kq.k.${k.id}.desc`), image: module?.image, icon: k.integration ? <IconCarte className="gozly-icon" /> : module?.icon };
             })}
           />
         )}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLangue } from "@/components/moi/LangueContext";
 import { useEntrepriseKiosque } from "@/components/kiosque/useEntrepriseKiosque";
-import { KIOSQUES } from "@/lib/kiosques";
+import { KIOSQUES, kiosqueDisponible } from "@/lib/kiosques";
 import { desepinglerKiosque, epinglerKiosque, kiosqueEpingle, surChangementEpingle } from "@/lib/kiosqueEpingle";
 
 // Réglages du kiosque : épingler la tablette sur un seul kiosque. Réglage d'administrateur : on peut annuler l'épinglage tant qu'on est
@@ -18,7 +18,7 @@ export default function ReglageEpinglerKiosque() {
     relire();
     return surChangementEpingle(relire);
   }, []);
-  const disponibles = KIOSQUES.filter((k) => modules.includes(k.module));
+  const disponibles = KIOSQUES.filter((k) => kiosqueDisponible(k, modules));
 
   if (disponibles.length === 0) return null;
 

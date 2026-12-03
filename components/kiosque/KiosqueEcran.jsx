@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import CartesKiosque from "@/components/cartes/CartesKiosque";
 import MusiqueKiosk from "@/components/kiosque/MusiqueKiosk";
 import MusiqueEpingle, { reservePourMode } from "@/components/kiosque/MusiqueEpingle";
 import { useEntrepriseKiosque } from "@/components/kiosque/useEntrepriseKiosque";
@@ -21,6 +22,7 @@ const ECRANS = {
   inventaire: InventaireKioskContent,
   commandes: CommandesKioskContent,
   musique: MusiqueKiosk,
+  cartes: CartesKiosque,
 };
 
 const CLE_EPINGLE = "gozly-kiosque-musique"; // mémorisé sur la tablette : "off" | "compact" | "large"
