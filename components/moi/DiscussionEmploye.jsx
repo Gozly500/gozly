@@ -17,6 +17,7 @@ import { useLangue } from "@/components/moi/LangueContext";
 import { CLE_LUS, ecrireLus } from "@/lib/chatLus";
 
 import { useChatPresence } from "@/lib/useChatPresence";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import Avatar from "@/components/Avatar";
 import { libelleVu, LigneVu, IndicateurEcriture } from "@/components/chat/IndicateursChat";
 import BulleMessage, { appliquerReactionLocale } from "@/components/chat/BulleMessage";
@@ -51,7 +52,6 @@ export default function DiscussionEmploye() {
   const messagesConnusRef = useRef({ conversationId: null, ids: new Set() });
   const dernierIdRef = useRef(null);
   const presDuBasRef = useRef(true);
-  const pollRef = useRef(null);
   const [messageOuvertId, setMessageOuvertId] = useState(null);
   const [repondreA, setRepondreA] = useState(null); // { id, auteur, contenu }
   const [permissions, setPermissions] = useState({ groupes: true, multi: true, rappels: true }); // posées par le propriétaire
@@ -212,9 +212,14 @@ export default function DiscussionEmploye() {
   useEffect(() => {
     if (!activeId) return;
     chargerMessages(activeId);
-    pollRef.current = setInterval(() => document.visibilityState === "visible" && chargerMessages(activeId), 6000);
-    return () => clearInterval(pollRef.current);
   }, [activeId]);
+
+  useSignalDirect(activeId && `chat:${activeId}`, () => chargerMessages(activeId));
+
+  const dernierIdPresence = messages[messages.length - 1]?.id;
+  useEffect(() => {
+    if (dernierIdPresence) presence.marquerLecture();
+  }, [dernierIdPresence]);
 
   // À l'ouverture d'une conversation, on repart en bas.
   useEffect(() => {

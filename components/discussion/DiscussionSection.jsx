@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { getOrCreateEquipeConversation, getOrCreateDirecteConversation } from "@/lib/chatServer";
 
 import { useChatPresence } from "@/lib/useChatPresence";
+import { useSignalDirect } from "@/lib/useSignalDirect";
 import { libelleVu, LigneVu, IndicateurEcriture } from "@/components/chat/IndicateursChat";
 import BulleMessage, { appliquerReactionLocale } from "@/components/chat/BulleMessage";
 import AnnoncesModal from "@/components/discussion/AnnoncesModal";
@@ -48,7 +49,6 @@ export default function DiscussionSection({ entrepriseId, userId, mobile = false
     });
     return res.ok ? res.json() : null;
   });
-  const pollRef = useRef(null);
 
   useEffect(() => {
     chargerConversations();
@@ -64,9 +64,14 @@ export default function DiscussionSection({ entrepriseId, userId, mobile = false
   useEffect(() => {
     if (!activeId) return;
     chargerMessages(activeId);
-    pollRef.current = setInterval(() => document.visibilityState === "visible" && chargerMessages(activeId), 6000);
-    return () => clearInterval(pollRef.current);
   }, [activeId]);
+
+  useSignalDirect(activeId && `chat:${activeId}`, () => chargerMessages(activeId));
+
+  const dernierIdPresence = messages[messages.length - 1]?.id;
+  useEffect(() => {
+    if (dernierIdPresence) presence.marquerLecture();
+  }, [dernierIdPresence]);
 
   // On descend seulement quand le dernier message change (nouveau message ou
   // conversation ouverte), pas à chaque rechargement automatique.
