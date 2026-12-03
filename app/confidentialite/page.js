@@ -30,6 +30,7 @@ const sections = [
         "Inventaire et ventes : produits, quantités, ventes saisies, et données provenant des services que l'entreprise choisit de connecter (par exemple Wix).",
         "Discussion d'équipe : messages échangés entre les membres d'une même entreprise.",
         "Paiement : les informations de carte sont saisies directement chez notre processeur de paiement (Stripe). Gozly ne voit ni ne conserve votre numéro de carte complet.",
+        "Vérification pour la caisse : si vous demandez l’accès à Gozly Caisse, le type de commerce, le nombre de places et le document que vous joignez (par exemple un permis du MAPAQ, une inscription à la TVQ ou au registre des entreprises). Le document est gardé dans un espace privé, consulté seulement par l’équipe Gozly pour vérifier votre admissibilité, et vous pouvez en demander la suppression.",
         "Données techniques : abonnement aux notifications, journaux techniques nécessaires au bon fonctionnement et à la sécurité du service.",
       ],
     ],
