@@ -14,6 +14,7 @@ export default function CartesKiosque() {
   const [entrepriseId, setEntrepriseId] = useState(undefined);
   const [code, setCode] = useState(null);
   const [message, setMessage] = useState(null);
+  const [saisie, setSaisie] = useState("");
   const ouverte = useRef(false);
   ouverte.current = !!code;
 
@@ -41,7 +42,7 @@ export default function CartesKiosque() {
       }
     };
     const touche = (e) => {
-      if (ouverte.current || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (ouverte.current || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input")) return;
       const maintenant = Date.now();
       if (maintenant - dernier > 1000) texte = "";
       dernier = maintenant;
@@ -70,6 +71,16 @@ export default function CartesKiosque() {
     return () => clearTimeout(t);
   }, [message]);
 
+  function ouvrirSaisie(e) {
+    e.preventDefault();
+    const lu = nettoyerCode(saisie);
+    if (lu.length < 3) return;
+    document.activeElement?.blur(); // ferme le clavier de la tablette
+    setSaisie("");
+    setMessage(null);
+    setCode(lu);
+  }
+
   return (
     <div className="kiosk-screen">
       <div className="kiosk-inner">
@@ -79,6 +90,10 @@ export default function CartesKiosque() {
           <>
             <IconCarte className="gozly-icon cc-grosse" />
             <h1>Scanne une carte</h1>
+            <form className="cc-saisie" onSubmit={ouvrirSaisie}>
+              <input inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={64} placeholder="Numéro de la carte" aria-label="Numéro de la carte" value={saisie} onChange={(e) => setSaisie(e.target.value)} />
+              <button type="submit" className="submit-btn" disabled={nettoyerCode(saisie).length < 3}>OK</button>
+            </form>
             {message && <p className="cc-ok">{message}</p>}
           </>
         )}

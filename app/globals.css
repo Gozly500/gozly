@@ -5091,3 +5091,7 @@ html:not([data-theme="clair"]):not([data-theme="sobre"]) :is(.widget-card.drag-o
 [data-theme="clair"] .cmd-menu{--fg:#fff;--w:255,255,255;background:var(--coin-fond);border-color:transparent;}
 .cc-global .modal-overlay{z-index:950;}
 .cc-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:950;margin:0;padding:12px 22px;border-radius:999px;background:#157a4c;color:#fff;font-weight:700;white-space:nowrap;}
+.cc-saisie{display:flex;gap:10px;justify-content:center;align-items:center;margin:18px auto;max-width:420px;}
+.cc-saisie input{flex:1;min-width:0;margin:0;padding:14px 18px;border-radius:999px;border:1px solid rgba(var(--w),.18);background:rgba(var(--w),.07);color:var(--text);font:inherit;font-size:20px;text-align:center;}
+.cc-saisie .submit-btn{width:auto;margin:0;}
+.cc-saisie .submit-btn:disabled{opacity:.45;}
