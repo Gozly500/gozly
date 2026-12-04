@@ -11,7 +11,7 @@ import { loc } from "@/lib/i18n/locale";
 import { reduirePhoto, envoyerPhoto, retirerPhoto } from "@/lib/photoProduit";
 import ListeReordonnable from "@/components/ListeReordonnable";
 
-const FORM_VIDE = { nom: "", variante: "", sku: "", quantite: "", seuilAlerte: "", prix: "", notes: "", categorieId: "" };
+const FORM_VIDE = { nom: "", variante: "", sku: "", quantite: "", seuilAlerte: "", prix: "", notes: "", categorieId: "", suivi: false };
 
 // Sans accents ni majuscules : « cafe » trouve « Café ».
 function normaliser(x) {
@@ -236,6 +236,7 @@ export default function ProduitsSection({ entrepriseId }) {
       prix: produit.prix != null ? String(produit.prix) : "",
       notes: produit.notes || "",
       categorieId: produit.categorie_id || "",
+      suivi: !!produit.suivi_stock,
     });
     setModalOpen(true);
   }
@@ -268,6 +269,9 @@ export default function ProduitsSection({ entrepriseId }) {
       // Seulement si les catégories existent (la colonne vient de inventaire_categories.sql).
       ...(categoriesPretes ? { categorie_id: form.categorieId || null } : {}),
     };
+
+    // Comme la photo : écrit seulement si ça change (inventaire_suivi.sql).
+    if (form.suivi !== !!produits.find((p) => p.id === editingId)?.suivi_stock) valeurs.suivi_stock = form.suivi;
 
     // La photo n'est écrite que si elle a changé (le reste s'enregistre même sans inventaire_photos.sql).
     const ancienne = produits.find((p) => p.id === editingId)?.image_url || null;
@@ -774,6 +778,17 @@ export default function ProduitsSection({ entrepriseId }) {
                   )}
                 </div>
               )}
+
+              <div className="field">
+                <label>{t("Suivre l'inventaire")}</label>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  {[[true, "Oui"], [false, "Non"]].map(([v, nom]) => (
+                    <button type="button" key={nom} className={form.suivi === v ? "submit-btn" : "admin-icon-btn"} aria-pressed={form.suivi === v} onClick={() => setForm((f) => ({ ...f, suivi: v }))}>
+                      {t(nom)}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="field-row">
                 <div className="field">
