@@ -5135,3 +5135,9 @@ button.cmd-reglages-option.choisi{background:rgba(255,255,255,0.14);}
 .cmd-restants ul{list-style:none;margin:0;padding:0;}
 .cmd-restants li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid rgba(var(--w),0.14);font-size:17px;}
 .cmd-restants li strong{font-size:22px;}
+
+/* Photos des produits (Inventaire) */
+.produit-vignette{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;}
+.produit-photo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.produit-photo img{width:84px;height:84px;border-radius:14px;object-fit:cover;}
+.produit-photo label.admin-icon-btn{cursor:pointer;margin:0;}

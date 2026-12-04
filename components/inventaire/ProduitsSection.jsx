@@ -8,6 +8,7 @@ import { IconAttention, IconFlecheBas, IconFlecheDroite } from "@/components/ico
 import MenuActions from "@/components/MenuActions";
 import { useT } from "@/components/LangProvider";
 import { loc } from "@/lib/i18n/locale";
+import { reduirePhoto, envoyerPhoto, retirerPhoto } from "@/lib/photoProduit";
 import ListeReordonnable from "@/components/ListeReordonnable";
 
 const FORM_VIDE = { nom: "", variante: "", sku: "", quantite: "", seuilAlerte: "", prix: "", notes: "", categorieId: "" };
@@ -102,6 +103,9 @@ export default function ProduitsSection({ entrepriseId }) {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(FORM_VIDE);
   const [saving, setSaving] = useState(false);
+  // Photo du formulaire : { url } déjà enregistrée, { url, fichier } à envoyer, null = aucune.
+  const [photo, setPhoto] = useState(null);
+  const [erreurPhoto, setErreurPhoto] = useState("");
   const [reorgId, setReorgId] = useState(null); // catégorie (ou « sans ») dont on réorganise les produits
   const [erreurOrdre, setErreurOrdre] = useState("");
   const [selection, setSelection] = useState(() => new Set()); // ids des produits cochés
@@ -203,6 +207,8 @@ export default function ProduitsSection({ entrepriseId }) {
 
   function openAdd() {
     setEditingId(null);
+    setPhoto(null);
+    setErreurPhoto("");
     setForm({ ...FORM_VIDE, categorieId: categories.some((c) => c.id === filtreCategorie) ? filtreCategorie : "" });
     setModalOpen(true);
   }
@@ -210,12 +216,16 @@ export default function ProduitsSection({ entrepriseId }) {
   // « + Variante » sur un produit : même nom et même catégorie, il reste à nommer la variante.
   function ouvrirAjoutVariante(base, categorieId) {
     setEditingId(null);
+    setPhoto(null);
+    setErreurPhoto("");
     setForm({ ...FORM_VIDE, nom: base, categorieId: categorieId || "" });
     setModalOpen(true);
   }
 
   function openEdit(produit) {
     setEditingId(produit.id);
+    setPhoto(produit.image_url ? { url: produit.image_url } : null);
+    setErreurPhoto("");
     const { base, variante } = separerNom(produit.nom);
     setForm({
       nom: base,
@@ -228,6 +238,19 @@ export default function ProduitsSection({ entrepriseId }) {
       categorieId: produit.categorie_id || "",
     });
     setModalOpen(true);
+  }
+
+  async function choisirPhoto(e) {
+    const fichier = e.target.files?.[0];
+    e.target.value = "";
+    if (!fichier) return;
+    setErreurPhoto("");
+    try {
+      const reduite = await reduirePhoto(fichier);
+      setPhoto({ url: URL.createObjectURL(reduite), fichier: reduite });
+    } catch {
+      setErreurPhoto(t("Cette image ne peut pas être lue."));
+    }
   }
 
   async function handleSubmit(e) {
@@ -246,8 +269,21 @@ export default function ProduitsSection({ entrepriseId }) {
       ...(categoriesPretes ? { categorie_id: form.categorieId || null } : {}),
     };
 
+    // La photo n'est écrite que si elle a changé (le reste s'enregistre même sans inventaire_photos.sql).
+    const ancienne = produits.find((p) => p.id === editingId)?.image_url || null;
+    if (photo?.fichier || (ancienne && !photo)) {
+      try {
+        valeurs.image_url = photo ? await envoyerPhoto(entrepriseId, photo.fichier) : null;
+      } catch {
+        setErreurPhoto(t("Impossible d'envoyer la photo. As-tu exécuté inventaire_photos.sql dans Supabase?"));
+        setSaving(false);
+        return;
+      }
+    }
+
     if (editingId) {
-      await supabase.from("produits_inventaire").update({ ...valeurs, updated_at: new Date().toISOString() }).eq("id", editingId);
+      const { error } = await supabase.from("produits_inventaire").update({ ...valeurs, updated_at: new Date().toISOString() }).eq("id", editingId);
+      if (!error && "image_url" in valeurs && ancienne) await retirerPhoto(ancienne);
       const produit = produits.find((p) => p.id === editingId);
       if (wixPushAuto && produit?.source === "wix") pousserVersWix(editingId);
     } else {
@@ -338,7 +374,9 @@ export default function ProduitsSection({ entrepriseId }) {
   }
 
   async function handleDelete(id) {
-    await supabase.from("produits_inventaire").delete().eq("id", id);
+    const ancienne = produits.find((p) => p.id === id)?.image_url;
+    const { error } = await supabase.from("produits_inventaire").delete().eq("id", id);
+    if (!error && ancienne) await retirerPhoto(ancienne);
     load();
   }
 
@@ -405,6 +443,7 @@ export default function ProduitsSection({ entrepriseId }) {
           onChange={(e) => cocher([p.id], e.target.checked)}
           aria-label={t("Sélectionner ce produit")}
         />
+        {p.image_url && <img className="produit-vignette" src={p.image_url} alt="" loading="lazy" />}
         <div className="admin-row-main">
           <div className="admin-row-title" style={enAlerte ? { color: "#ff9494" } : undefined}>
             {!variante && <span className="inventaire-chevron" />}{titre} {p.source === "wix" && <IconIntegration className="gozly-icon" />} {enAlerte && <IconAttention className="gozly-icon" />}
@@ -674,6 +713,23 @@ export default function ProduitsSection({ entrepriseId }) {
             </div>
 
             <form onSubmit={handleSubmit}>
+              <div className="field">
+                <label>{t("Photo (optionnel)")}</label>
+                <div className="produit-photo">
+                  {photo && <img src={photo.url} alt="" />}
+                  <label className="admin-icon-btn">
+                    {photo ? t("Changer la photo") : t("Ajouter une photo")}
+                    <input type="file" accept="image/*" onChange={choisirPhoto} hidden />
+                  </label>
+                  {photo && (
+                    <button type="button" className="admin-icon-btn danger" onClick={() => setPhoto(null)}>
+                      {t("Retirer")}
+                    </button>
+                  )}
+                </div>
+                {erreurPhoto && <p className="settings-msg err">{erreurPhoto}</p>}
+              </div>
+
               <div className="field-row">
                 <div className="field">
                   <label>{t("Nom du produit")}</label>
