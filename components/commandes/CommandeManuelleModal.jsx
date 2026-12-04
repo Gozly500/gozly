@@ -9,6 +9,7 @@ import { formaterTelephone } from "@/lib/telephone";
 import { IconFlecheGauche, IconFlecheDroite } from "@/components/icons/Pictogrammes";
 import { useT } from "@/components/LangProvider";
 import { LangueProvider } from "@/components/moi/LangueContext";
+import { separerNom, joindreNom } from "@/lib/nomClient";
 import CatalogueCommande from "@/components/commandes/CatalogueCommande";
 
 const ARTICLE_VIDE = { nom: "", quantite: "1", prix: "", produit: null, produitId: null, sku: null, options: [] };
@@ -70,7 +71,9 @@ export default function CommandeManuelleModal({ entrepriseId, commande, lieuNom,
   const [categories, setCategories] = useState([]);
   const [rechercheCatalogue, setRechercheCatalogue] = useState("");
   const [articleLibre, setArticleLibre] = useState({ nom: "", prix: "" });
-  const [clientNom, setClientNom] = useState(commande?.client_nom || "");
+  const [prenom, setPrenom] = useState(() => separerNom(commande).prenom);
+  const [famille, setFamille] = useState(() => separerNom(commande).famille);
+  const clientNom = joindreNom(prenom, famille);
   const [telephone, setTelephone] = useState(commande?.client_telephone || "");
   const [note, setNote] = useState(commande?.note || "");
   const [mode, setMode] = useState(commande?.mode || "ramassage");
@@ -212,6 +215,7 @@ export default function CommandeManuelleModal({ entrepriseId, commande, lieuNom,
       const inchange = dateRamassage === ramassageInitial.date && heureRamassage === ramassageInitial.heure;
       const { ok, error: erreurServeur } = await modifierCommandeEnLigne(entrepriseId, commande.id, {
         client_nom: clientNom,
+        client_famille: famille.trim(),
         client_telephone: telephone,
         note,
         mode,
@@ -262,6 +266,13 @@ export default function CommandeManuelleModal({ entrepriseId, commande, lieuNom,
     if (error) {
       setErreur(t("Impossible d'enregistrer la commande. As-tu exécuté commandes_manuelles.sql dans Supabase?"));
       return;
+    }
+    // Nom de famille : écrit à part (la commande s'enregistre même si commandes_nom_famille.sql n'est pas exécuté).
+    if (famille.trim() || commande?.client_famille) {
+      await supabase
+        .from("commandes_en_ligne")
+        .update({ client_famille: famille.trim() || null })
+        .eq("id", commande ? commande.id : nouvelId);
     }
     // Mode de paiement : écrit à part (la commande s'enregistre même si commandes_methode_paiement.sql n'est pas exécuté).
     if (methode || commande?.methode_paiement) {
@@ -321,9 +332,15 @@ export default function CommandeManuelleModal({ entrepriseId, commande, lieuNom,
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label>{t("Nom du client (optionnel)")}</label>
-            <input type="text" value={clientNom} onChange={(e) => setClientNom(e.target.value)} placeholder={t("Ex: Marie Tremblay")} />
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "8px" }}>
+            <div className="field">
+              <label>{t("Prénom (optionnel)")}</label>
+              <input type="text" value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={60} />
+            </div>
+            <div className="field">
+              <label>{t("Nom (optionnel)")}</label>
+              <input type="text" value={famille} onChange={(e) => setFamille(e.target.value)} maxLength={60} />
+            </div>
           </div>
 
           <div className="field">

@@ -7,6 +7,7 @@ import { resoudreEntrepriseActive } from "@/lib/entreprise";
 import CommandeEmployeModal from "@/components/moi/CommandeEmployeModal";
 import { SaisieGozly, ChampGozly } from "@/components/saisie/SaisieGozly";
 import { commandeDeSuccursale } from "@/lib/commandesSuccursale";
+import { comparateurCommandes } from "@/lib/nomClient";
 import { CalendrierPlage } from "@/components/saisie/PanneauxSaisie";
 import { useAnimationCartes } from "@/lib/useAnimationCartes";
 import { LangueProvider, useLangue } from "@/components/moi/LangueContext";
@@ -91,6 +92,50 @@ export function MenuCommande({ onModifier, onRetirer, t, cleRetirer = "kq.c.reti
   );
 }
 
+// Menu « ⋯ » de l'en-tête : le son et le tri des commandes (un toucher ailleurs le ferme).
+function MenuAffichage({ son, sonActif, onSon, tri, onTri, onRestants, t }) {
+  const [ouvert, setOuvert] = useState(false);
+  const racine = useRef(null);
+  const dejaOuvert = useRef(false); // pas de rebond de fermeture à l’arrivée sur la page
+  if (ouvert) dejaOuvert.current = true;
+  useEffect(() => {
+    if (!ouvert) return;
+    const dehors = (e) => {
+      if (racine.current && !racine.current.contains(e.target)) setOuvert(false);
+    };
+    document.addEventListener("pointerdown", dehors);
+    return () => document.removeEventListener("pointerdown", dehors);
+  }, [ouvert]);
+  return (
+    <div className={`cmd-reglages${!ouvert && dejaOuvert.current ? " referme" : ""}`} ref={racine}>
+      <button type="button" className={`admin-icon-btn cmd-reglages-bouton${son ? "" : " muet"}`} aria-expanded={ouvert} aria-label={t("kq.c.plus")} onClick={() => setOuvert((o) => !o)}>
+        {!son && <IconClocheBarree className="gozly-icon" />}
+        <IconTroisPoints width="24" height="24" aria-hidden="true" />
+      </button>
+      {/* Le panneau part de la forme du bouton et se déplie par-dessus. */}
+        <div className={`cmd-reglages-panneau${ouvert ? " ouvert" : ""}${son ? "" : " muet"}`}>
+          <button type="button" className="cmd-reglages-fermer" aria-label={t("kq.c.fermer")} onClick={() => setOuvert(false)}>
+            <IconTroisPoints width="24" height="24" aria-hidden="true" />
+          </button>
+          <button type="button" className="cmd-reglages-option" role="switch" aria-checked={son} onClick={onSon}>
+            <span>{son ? <IconCloche className="gozly-icon" /> : <IconClocheBarree className="gozly-icon" />} {son || !sonActif ? t("kq.c.son") : t("kq.c.sonReactiver")}</span>
+            <span className={`cmd-reglages-bascule${son ? " on" : ""}`} />
+          </button>
+          <button type="button" className="cmd-reglages-option" onClick={() => { setOuvert(false); onRestants(); }}>
+            <span><IconDocument className="gozly-icon" /> {t("kq.c.restants")}</span>
+          </button>
+          <div className="cmd-reglages-titre">{t("kq.c.tri")}</div>
+          {["ramassage", "prenom", "famille"].map((id) => (
+            <button type="button" key={id} className={`cmd-reglages-option${tri === id ? " choisi" : ""}`} aria-pressed={tri === id} onClick={() => { onTri(id); setOuvert(false); }}>
+              <span>{t(`kq.c.tri.${id}`)}</span>
+              {tri === id && <IconCrochet className="gozly-icon" />}
+            </button>
+          ))}
+        </div>
+    </div>
+  );
+}
+
 // Essaie de lever le verrou du navigateur sur le son (il faut un toucher de l'utilisateur, sauf sur une application installée) : on lance
 // le son à volume nul puis on l'arrête tout de suite. Retourne true si le navigateur l'a accepté.
 let lecteurSon = null;
@@ -138,6 +183,20 @@ export default function CommandesKioskContent() {
   const [sonVerrouille, setSonVerrouille] = useState(false); // voulu, mais le navigateur attend un toucher pour l'autoriser (après un rechargement)
   const son = sonActif && !sonVerrouille; // le son peut vraiment jouer
   const [vue, setVue] = useState("jour"); // "jour" | "avenir" (mode liste seulement)
+  const [restants, setRestants] = useState(null); // fenêtre « Produits restants » : null | "jour" | "tout"
+  const [tri, setTri] = useState("ramassage"); // "ramassage" | "prenom" | "famille", mémorisé sur cet appareil
+  useEffect(() => {
+    try {
+      const sauve = window.localStorage.getItem("gozly_cmd_tri");
+      if (sauve === "prenom" || sauve === "famille") setTri(sauve);
+    } catch {}
+  }, []);
+  function choisirTri(id) {
+    setTri(id);
+    try {
+      window.localStorage.setItem("gozly_cmd_tri", id);
+    } catch {}
+  }
   // Affichage choisi dans Modules : "liste" (cartes, commandes du jour) ou "sections" (En attente / Traitées / Terminées).
   const [modeKiosque, setModeKiosque] = useState("liste");
   const modeWix = modeKiosque === "wix"; // sections = statuts de préparation de Wix (En attente, Acceptée, Prête, En livraison, Terminée)
@@ -630,6 +689,7 @@ export default function CommandesKioskContent() {
     }
     groupe.commandes.push(c);
   }
+  if (tri !== "ramassage") for (const g of jours) g.commandes.sort(comparateurCommandes(tri, dateEffective));
   const demain = decalerJour(dateAujourdhui(), 1);
   const debutHier = bornesJour(decalerJour(dateAujourdhui(), -1)).debut;
 
@@ -643,11 +703,31 @@ export default function CommandesKioskContent() {
 
   // Mode liste : toutes les commandes du jour dans une seule liste. Les commandes à faire d'abord (par heure de
   // ramassage), puis les terminées. Pas d'étape « En attente » : une commande à faire est une commande « Traitée ».
-  const parHeure = (x, y) => new Date(dateEffective(x)) - new Date(dateEffective(y));
+  const parHeure = comparateurCommandes(tri, dateEffective);
   const nouvellesAvenir = modeKiosque === "liste" ? avenir.filter((c) => estAvenirAConfirmer(c) && correspondRecherche(c, recherche)).sort(parHeure) : [];
   const aFaireListe = [...nouvellesAvenir, ...visibles.filter((c) => etapeCommande(c) !== "terminee").sort(parHeure)];
   const terminesListe = visibles.filter(terminesAffichees).sort(parHeure);
   const aAfficherListe = [...aFaireListe, ...terminesListe];
+
+  // Produits restants : les quantités de toutes les commandes pas encore terminées (peu importe la recherche).
+  const produitsRestants = () => {
+    const sources = restants === "tout" ? [...commandes, ...avenir] : commandes.filter((c) => !c.date_ramassage || jourQuebec(c.date_ramassage) <= dateAujourdhui());
+    const totaux = new Map();
+    const vues = new Set();
+    for (const c of sources) {
+      const etape = etapeCommande(c);
+      if (vues.has(c.id) || etape === "terminee" || etape === "annulee" || cacheeWix(c)) continue;
+      vues.add(c.id);
+      for (const it of c.items || []) {
+        const options = (it.options || []).join(", ");
+        const cle = `${it.nom}|${options}`;
+        const ligne = totaux.get(cle) || { cle, nom: it.nom, options, quantite: 0 };
+        ligne.quantite += Number(it.quantite) || 0;
+        totaux.set(cle, ligne);
+      }
+    }
+    return [...totaux.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
+  };
 
   // Boutons : « Accepter » (Wix Restaurants) ou « Traitée » (Boutique, saisie à la main, ou traitement automatique), puis « Terminer ».
   // En affichage « Statuts Wix », les sections suivent les étapes de Wix.
@@ -862,7 +942,7 @@ export default function CommandesKioskContent() {
   );
 
   return (
-    <div className="cmd-kiosk">
+    <div className={`cmd-kiosk${restants ? " avec-restants" : ""}`}>
       <header className="cmd-kiosk-head">
         <div>
           <div className="kiosk-entreprise">{entrepriseNom}</div>
@@ -911,16 +991,10 @@ export default function CommandesKioskContent() {
           >
             {vue === "avenir" ? <><IconFlecheGauche className="gozly-icon" /> {t("kq.c.voirJour")}</> : <><IconCalendrier className="gozly-icon" /> {t("kq.c.voirAvenir", { n: avenir.length })}</>}
           </button>
-          <button
-            className="admin-icon-btn"
-            onClick={basculerSon}
-            style={!son ? { background: "rgba(255,212,121,0.25)", borderColor: "rgba(255,212,121,0.6)" } : undefined}
-          >
-            {son ? <><IconCloche className="gozly-icon" /> {t("kq.c.sonOn")}</> : sonActif ? <><IconClocheBarree className="gozly-icon" /> {t("kq.c.sonReactiver")}</> : <><IconClocheBarree className="gozly-icon" /> {t("kq.c.sonOff")}</>}
-          </button>
           <button className="submit-btn" onClick={() => setModal(true)}>
             {t("kq.c.nouvelle")}
           </button>
+          <MenuAffichage son={son} sonActif={sonActif} onSon={basculerSon} tri={tri} onTri={choisirTri} onRestants={() => setRestants("jour")} t={t} />
         </div>
       </header>
       {message && <p className={`settings-msg ${message.type}`}>{message.text}</p>}
@@ -957,9 +1031,9 @@ export default function CommandesKioskContent() {
       ) : (
       <div className={`cmd-kiosk-cols${modeWix ? ` cmd-kiosk-cols-${colonnesAffichees.length}` : ""}`}>
         {colonnesAffichees.map((col) => {
-          const liste = visibles.filter(
-            (c) => (col.id === "terminee" ? terminesAffichees(c) : idColonne(c) === col.id)
-          );
+          const liste = visibles
+            .filter((c) => (col.id === "terminee" ? terminesAffichees(c) : idColonne(c) === col.id))
+            .sort(parHeure);
           return (
             <section className="cmd-kiosk-col" key={col.id}>
               <div className="cmd-kiosk-col-head" style={{ borderColor: col.couleur }}>
@@ -983,6 +1057,36 @@ export default function CommandesKioskContent() {
           );
         })}
       </div>
+      )}
+
+      {restants && (
+          <aside className="cmd-restants">
+            <div className="modal-head">
+              <h3>{t("kq.c.restants")}</h3>
+              <button type="button" className="admin-icon-btn" onClick={() => setRestants(null)}>
+                {t("kq.c.fermer")}
+              </button>
+            </div>
+            <div className="cmd-restants-choix">
+              {["jour", "tout"].map((id) => (
+                <button type="button" key={id} className={restants === id ? "submit-btn" : "admin-icon-btn"} aria-pressed={restants === id} onClick={() => setRestants(id)}>
+                  {t(`kq.c.restants.${id}`)}
+                </button>
+              ))}
+            </div>
+            <ul>
+              {produitsRestants().map((p) => (
+                <li key={p.cle}>
+                  <span>
+                    {p.nom}
+                    {p.options && <span className="cmd-kiosk-options"> ({p.options})</span>}
+                  </span>
+                  <strong>{p.quantite}</strong>
+                </li>
+              ))}
+            </ul>
+            {produitsRestants().length === 0 && <p className="cmd-kiosk-vide">{t("kq.c.restants.aucun")}</p>}
+          </aside>
       )}
 
       {calendrierPlage && (

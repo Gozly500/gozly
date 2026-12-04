@@ -158,6 +158,10 @@ export async function POST(request) {
     return NextResponse.json({ error: "Impossible d'enregistrer la commande." }, { status: 500 });
   }
 
+  // Nom de famille : écrit à part (la commande s'enregistre même si commandes_nom_famille.sql n'est pas exécuté).
+  const famille = String(corps.client_famille || "").trim().slice(0, 60) || null;
+  if (famille) await service.from("commandes_en_ligne").update({ client_famille: famille }).eq("id", id);
+
   // Info supplémentaire : écrite à part, pour que la commande s'enregistre même si commandes_note.sql n'est pas encore exécuté.
   if (note) await service.from("commandes_en_ligne").update({ note }).eq("id", id);
 

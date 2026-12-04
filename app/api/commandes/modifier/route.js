@@ -90,6 +90,9 @@ export async function POST(request) {
     );
   }
 
+  // Nom de famille : écrit à part (la commande s'enregistre même si commandes_nom_famille.sql n'est pas exécuté).
+  await service.from("commandes_en_ligne").update({ client_famille: String(corps.client_famille || "").trim().slice(0, 60) || null }).eq("id", existante.id);
+
   // Téléphone et note : écrits à part (colonnes de commandes_telephone.sql et commandes_note.sql).
   await service.from("commandes_en_ligne").update({ client_telephone: telephone || null }).eq("id", existante.id);
   await service.from("commandes_en_ligne").update({ note: String(corps.note || "").trim().slice(0, 500) || null }).eq("id", existante.id);

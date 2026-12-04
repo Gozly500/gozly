@@ -8,6 +8,7 @@ import { formaterTelephone } from "@/lib/telephone";
 import { separerVariante, produitIdWix, versIsoQuebec, dateHeureQuebec } from "@/lib/commandesManuelles";
 import { IconFlecheDroite, IconFlecheGauche, IconX, IconCrochet } from "@/components/icons/Pictogrammes";
 import { SaisieGozly, ChampGozly } from "@/components/saisie/SaisieGozly";
+import { separerNom, joindreNom } from "@/lib/nomClient";
 import CatalogueCommande from "@/components/commandes/CatalogueCommande";
 
 const ARTICLE_VIDE = { nom: "", quantite: "1", prix: "", produit: null, produitId: null, sku: null, options: [] };
@@ -30,7 +31,8 @@ export default function CommandeEmployeModal({ dateParDefaut, onClose, onSaved, 
   const ramassageInitial = dateHeureQuebec(commande?.date_ramassage);
   const finInitiale = dateHeureQuebec(commande?.date_ramassage_fin);
   const [vue, setVue] = useState("infos"); // "infos" | "articles"
-  const [clientNom, setClientNom] = useState(commande?.client_nom || "");
+  const [prenom, setPrenom] = useState(() => separerNom(commande).prenom);
+  const [famille, setFamille] = useState(() => separerNom(commande).famille);
   const [telephone, setTelephone] = useState(commande?.client_telephone || "");
   const [note, setNote] = useState(commande?.note || "");
   const [mode, setMode] = useState(commande?.mode || "ramassage");
@@ -190,7 +192,8 @@ export default function CommandeEmployeModal({ dateParDefaut, onClose, onSaved, 
     setErreur("");
 
     const commande = {
-      client_nom: clientNom,
+      client_nom: joindreNom(prenom, famille),
+      client_famille: famille.trim(),
       client_telephone: telephone,
       note,
       mode,
@@ -260,7 +263,10 @@ export default function CommandeEmployeModal({ dateParDefaut, onClose, onSaved, 
             </div>
 
             <div className="field">
-              <ChampGozly id="nom" type="texte" label={t("commandes.nomCommande")} value={clientNom} onChange={setClientNom} placeholder={t("commandes.nomCommande")} maxLength={120} />
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "6px" }}>
+                <ChampGozly id="prenom" type="texte" label={t("commandes.prenom")} value={prenom} onChange={setPrenom} placeholder={t("commandes.prenom")} maxLength={60} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", margin: 0 }} />
+                <ChampGozly id="famille" type="texte" label={t("commandes.famille")} value={famille} onChange={setFamille} placeholder={t("commandes.famille")} maxLength={60} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", margin: 0 }} />
+              </div>
             </div>
 
             <div className="field">
