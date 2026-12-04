@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { resoudreEntrepriseActive } from "@/lib/entreprise";
 import { IconCarte } from "@/components/icons/Pictogrammes";
 import { nettoyerCode } from "@/lib/cartesCadeaux";
+import { SaisieGozly, ChampGozly } from "@/components/saisie/SaisieGozly";
 import CarteFenetre from "@/components/cartes/CarteFenetre";
 
 // Écran kiosque : on scanne, la fenêtre de la carte s'ouvre. Le lecteur « tape » le code, avec ou sans Entrée à la fin.
@@ -81,7 +82,10 @@ export default function CartesKiosque() {
     setCode(lu);
   }
 
+  // Le clavier de Gozly : celui du système ne s’ouvre pas quand un lecteur est branché à la tablette.
   return (
+    <>
+    <SaisieGozly>
     <div className="kiosk-screen">
       <div className="kiosk-inner">
         {entrepriseId === undefined && <p>Chargement…</p>}
@@ -91,17 +95,19 @@ export default function CartesKiosque() {
             <IconCarte className="gozly-icon cc-grosse" />
             <h1>Scanne une carte</h1>
             <form className="cc-saisie" onSubmit={ouvrirSaisie}>
-              <input inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={64} placeholder="Numéro de la carte" aria-label="Numéro de la carte" value={saisie} onChange={(e) => setSaisie(e.target.value)} />
+              <ChampGozly id="carte-numero" type="entier" label="Numéro de la carte" placeholder="Numéro de la carte" maxLength={64} value={saisie} onChange={setSaisie} />
               <button type="submit" className="submit-btn" disabled={nettoyerCode(saisie).length < 3}>OK</button>
             </form>
             {message && <p className="cc-ok">{message}</p>}
           </>
         )}
       </div>
+    </div>
+    </SaisieGozly>
       {entrepriseId && code && (
         <CarteFenetre key={code} entrepriseId={entrepriseId} code={code} nipRequis onFermer={() => setCode(null)}
           onFait={(m) => { setCode(null); setMessage(m); }} />
       )}
-    </div>
+    </>
   );
 }
