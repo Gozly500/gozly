@@ -387,7 +387,7 @@ export default function ProduitsSection({ entrepriseId }) {
   const nbWix = produits.filter((p) => p.source === "wix").length;
 
   // ---------- Recherche + affichage groupé par catégorie ----------
-  const mots = normaliser(recherche).split(/s+/).filter(Boolean);
+  const mots = normaliser(recherche).split(/\s+/).filter(Boolean);
   const produitsVisibles =
     mots.length === 0
       ? produits
