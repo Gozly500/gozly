@@ -10,7 +10,9 @@ import { commandeDeSuccursale } from "@/lib/commandesSuccursale";
 // - action "prendre" : réserve jusqu'à 5 bons en attente et rend leur XML ;
 // - action "termine" : { bonId, succes, erreur } -> le bon passe à imprimé ou en échec.
 
-const DELAI_REPONSE_MS = 60 * 1000; // un bon réservé sans résultat après ce délai est remis en file
+// Un bon réservé sans résultat après ce délai est remis en file. Assez long pour qu'une tablette qui imprime plusieurs
+// bons avec des copies ne se fasse pas redonner un bon encore en cours.
+const DELAI_REPONSE_MS = 5 * 60 * 1000;
 const MAX_TENTATIVES = 3;
 const MAX_PAR_APPEL = 5;
 
@@ -46,7 +48,7 @@ export async function POST(request) {
       .select("id, commande_id")
       .eq("id", bonId)
       .eq("entreprise_id", entreprise.id)
-      .eq("statut", "envoye")
+      .in("statut", ["envoye", "en_attente"]) // une confirmation en retard compte quand même
       .maybeSingle();
     if (!bon) return NextResponse.json({ ok: true });
     const maintenant = new Date().toISOString();

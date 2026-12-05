@@ -30,22 +30,24 @@ export default function ImpressionCommandesBloc({ entrepriseId, selecteur }) {
   const [apercuSource, setApercuSource] = useState("exemple");
   const [apercuOuvert, setApercuOuvert] = useState(false);
 
+  // Deux réglages : les commandes en ligne et les commandes saisies à la main (vide : comme en ligne).
   const [copies, setCopies] = useState(1);
+  const [copiesManuelles, setCopiesManuelles] = useState(1);
   useEffect(() => {
-    supabase
-      .from("entreprises")
-      .select("impression_copies")
-      .eq("id", entrepriseId)
-      .maybeSingle()
-      .then(({ data }) => setCopies(data?.impression_copies || 1));
+    const lire = (colonne) => supabase.from("entreprises").select(colonne).eq("id", entrepriseId).maybeSingle();
+    Promise.all([lire("impression_copies"), lire("impression_copies_manuelles")]).then(([enLigne, manuelles]) => {
+      const n = enLigne.data?.impression_copies || 1;
+      setCopies(n);
+      setCopiesManuelles(manuelles.data?.impression_copies_manuelles || n);
+    });
   }, [entrepriseId]);
 
   // Enregistré à la fin du geste, pas à chaque cran du curseur.
-  async function enregistrerCopies(n) {
-    const { error } = await supabase.from("entreprises").update({ impression_copies: n }).eq("id", entrepriseId);
+  async function enregistrerCopies(colonne, n) {
+    const { error } = await supabase.from("entreprises").update({ [colonne]: n }).eq("id", entrepriseId);
     setMsg(
       error
-        ? { type: "err", text: t("L'enregistrement a échoué. As-tu exécuté commandes_traitement_copies.sql dans Supabase?") }
+        ? { type: "err", text: colonne === "impression_copies" ? t("L'enregistrement a échoué. As-tu exécuté commandes_traitement_copies.sql dans Supabase?") : t("L'enregistrement a échoué. As-tu exécuté impression_copies_manuelles.sql dans Supabase?") }
         : { type: "ok", text: t("Préférence enregistrée.") }
     );
   }
@@ -119,26 +121,31 @@ export default function ImpressionCommandesBloc({ entrepriseId, selecteur }) {
         </div>
       </div>
 
-      <div className="param-ligne">
-        <div className="param-ligne-libelle">
-          {t("Nombre de copies par commande")}
-          <InfoTooltip>{t("Chaque bon de commande sort en autant d'exemplaires, coupés un à un.")}</InfoTooltip>
+      {[
+        ["impression_copies", t("Copies : commandes en ligne"), copies, setCopies],
+        ["impression_copies_manuelles", t("Copies : commandes manuelles"), copiesManuelles, setCopiesManuelles],
+      ].map(([colonne, libelle, valeur, changer]) => (
+        <div className="param-ligne" key={colonne}>
+          <div className="param-ligne-libelle">
+            {libelle}
+            <InfoTooltip>{t("Chaque bon de commande sort en autant d'exemplaires, coupés un à un.")}</InfoTooltip>
+          </div>
+          <div className="impression-copies">
+            <input
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value={valeur}
+              aria-label={libelle}
+              onChange={(e) => changer(Number(e.target.value))}
+              onPointerUp={(e) => enregistrerCopies(colonne, Number(e.currentTarget.value))}
+              onKeyUp={(e) => enregistrerCopies(colonne, Number(e.currentTarget.value))}
+            />
+            <strong>{valeur}</strong>
+          </div>
         </div>
-        <div className="impression-copies">
-          <input
-            type="range"
-            min="1"
-            max="5"
-            step="1"
-            value={copies}
-            aria-label={t("Nombre de copies par commande")}
-            onChange={(e) => setCopies(Number(e.target.value))}
-            onPointerUp={(e) => enregistrerCopies(Number(e.currentTarget.value))}
-            onKeyUp={(e) => enregistrerCopies(Number(e.currentTarget.value))}
-          />
-          <strong>{copies}</strong>
-        </div>
-      </div>
+      ))}
 
       {msg && <p className={`settings-msg ${msg.type}`}>{msg.text}</p>}
 
