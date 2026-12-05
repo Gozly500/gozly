@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseForToken, getUserEntrepriseParId } from "@/lib/stripeServer";
 import { getServiceClient } from "@/lib/adminServer";
-import { xmlDuBon } from "@/lib/impressionCommandes";
+import { contenuDuBon } from "@/lib/impressionCommandes";
 import { commandeDeSuccursale } from "@/lib/commandesSuccursale";
 
 // Impression par la tablette (app Android du kiosque, Bluetooth) : le kiosque vient chercher les bons en attente, les envoie
@@ -116,8 +116,8 @@ export async function POST(request) {
       .eq("statut", "en_attente")
       .select("id");
     if (!pris || pris.length === 0) continue;
-    const xml = await xmlDuBon(service, config, bon);
-    if (xml) bons.push({ id: bon.id, xml });
+    const contenu = await contenuDuBon(service, config, bon);
+    if (contenu) bons.push({ id: bon.id, ...contenu });
   }
 
   return NextResponse.json({ bons });

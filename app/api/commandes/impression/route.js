@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseForToken, getUserEntrepriseParId } from "@/lib/stripeServer";
 import { getServiceClient } from "@/lib/adminServer";
-import { construireBonCommande } from "@/lib/impressionCommandes";
+import { donneesDuBon } from "@/lib/impressionCommandes";
 
 // Configuration de l'impression des bons de commande (Modules > Commandes > Impression) : active/désactive,
 // affiche l'aperçu du bon et met un bon de test en file (le kiosque Android l'imprime en Bluetooth).
@@ -69,8 +69,8 @@ export async function POST(request) {
       note: "Sans oignons svp",
     };
     return NextResponse.json({
-      exemple: construireBonCommande(exemple, ent?.nom || ""),
-      derniere: derniere ? construireBonCommande(derniere, ent?.nom || "") : null,
+      exemple: donneesDuBon(exemple),
+      derniere: derniere ? donneesDuBon(derniere) : null,
     });
   }
 

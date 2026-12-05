@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { xmlVersLignes } from "@/lib/apercuBon";
+import { dessinerBon, chargerLogoBon } from "@/lib/bonImage";
 import { IconOeil } from "@/components/icons/Pictogrammes";
 import InfoTooltip from "@/components/InfoTooltip";
 import { useT } from "@/components/LangProvider";
@@ -20,6 +20,18 @@ async function appelerImpression(entrepriseId, action) {
 
 // Impression des bons de commande (Modules > Commandes > Impression) : active l'impression (le kiosque Android
 // imprime en Bluetooth), aperçu du bon et bon de test.
+function ImageBon({ donnees }) {
+  const [source, setSource] = useState(null);
+  useEffect(() => {
+    let actif = true;
+    chargerLogoBon()
+      .then((logo) => dessinerBon(donnees, logo))
+      .then((toile) => actif && setSource(toile.toDataURL()));
+    return () => { actif = false; };
+  }, [donnees]);
+  return source ? <img src={source} alt="" style={{ display: "block", width: "100%" }} /> : null;
+}
+
 // selecteur : le menu « Impression des commandes manuelles », affiché à côté des boutons.
 export default function ImpressionCommandesBloc({ entrepriseId, selecteur }) {
   const { t } = useT();
@@ -176,27 +188,8 @@ export default function ImpressionCommandesBloc({ entrepriseId, selecteur }) {
                 </button>
               )}
             </div>
-            <div className="bon-papier">
-              {xmlVersLignes(apercuSource === "derniere" && apercu.derniere ? apercu.derniere : apercu.exemple).map((l, i) =>
-                l.coupe ? (
-                  <div key={i} className="bon-coupe">
-                    - - - - - - - - - - - - - - - - - - -
-                  </div>
-                ) : (
-                  <div
-                    key={i}
-                    style={{
-                      textAlign: l.align,
-                      fontWeight: l.gras ? 700 : 400,
-                      fontSize: l.grand ? "2em" : "1em",
-                      lineHeight: l.grand ? 1.15 : 1.3,
-                      ...(l.inverse ? { background: "#111", color: "#fff" } : null),
-                    }}
-                  >
-                    {l.texte || "\u00A0"}
-                  </div>
-                )
-              )}
+            <div style={{ maxHeight: "65vh", overflowY: "auto", background: "#fff", borderRadius: "10px" }}>
+              <ImageBon donnees={apercuSource === "derniere" && apercu.derniere ? apercu.derniere : apercu.exemple} />
             </div>
           </div>
         </div>
