@@ -10,6 +10,7 @@ import { IconIntegration, IconTableauDeBord, IconCommandes } from "@/components/
 import CommandeManuelleModal from "@/components/commandes/CommandeManuelleModal";
 import PlanificationBoite from "@/components/commandes/PlanificationBoite";
 import { telechargerPdfCommandes } from "@/lib/exportPdf";
+import { comparateurCommandes } from "@/lib/nomClient";
 import EmplacementSelect from "@/components/EmplacementSelect";
 import { getEmplacementSelectionne, setEmplacementSelectionne } from "@/lib/entreprise";
 import { commandeDeSuccursale } from "@/lib/commandesSuccursale";
@@ -29,7 +30,7 @@ import {
   libellePaiement,
   noteCommande,
 } from "@/lib/commandes";
-import { IconDocument, IconFlecheBas, IconFlecheDroite, IconFlecheGauche, IconTelecharger } from "@/components/icons/Pictogrammes";
+import { IconCrochet, IconDocument, IconFlecheBas, IconFlecheDroite, IconFlecheGauche, IconTelecharger, IconTroisPoints } from "@/components/icons/Pictogrammes";
 import { useT } from "@/components/LangProvider";
 import { loc } from "@/lib/i18n/locale";
 
@@ -48,6 +49,24 @@ export default function CommandesSection({ entrepriseId }) {
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState(null);
   const [filtre, setFiltre] = useState("toutes");
+  // Ordre des commandes, gardé sur cet appareil : heure de ramassage, prénom ou nom de famille.
+  const [tri, setTri] = useState("ramassage");
+  const [triOuvert, setTriOuvert] = useState(false);
+  const triRef = useRef(null);
+  useFermerAuClicExterieur(triRef, triOuvert, () => setTriOuvert(false));
+  useEffect(() => {
+    try {
+      const sauve = window.localStorage.getItem("gozly_cmd_tri_dashboard");
+      if (sauve === "prenom" || sauve === "famille") setTri(sauve);
+    } catch {}
+  }, []);
+  function choisirTri(id) {
+    setTri(id);
+    setTriOuvert(false);
+    try {
+      window.localStorage.setItem("gozly_cmd_tri_dashboard", id);
+    } catch {}
+  }
   const [vue, setVue] = useState("apercu"); // "apercu" ou "commandes"
   // Boîte "Planification" (Modules > Commandes en ligne) : seulement si
   // le réglage est activé ET que le module Tâches est actif.
@@ -194,10 +213,20 @@ export default function CommandesSection({ entrepriseId }) {
 
   const dateLabelPdf = () => new Date(`${date}T00:00:00`).toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  async function exporterPdf() {
+  // « Journée complète » : toutes les commandes. « À ce moment » : seulement celles pas encore terminées, et leurs produits.
+  async function exporterPdf(restantes) {
     setExportEnCours(true);
     try {
-      await telechargerPdfCommandes({ entrepriseNom, dateLabel: dateLabelPdf(), dateIso: date, commandes, totauxProduits });
+      const choisies = restantes ? valides.filter((c) => etapeCommande(c) === "en_attente" || etapeCommande(c) === "traitee") : valides;
+      const heure = new Date().toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
+      await telechargerPdfCommandes({
+        entrepriseNom,
+        dateLabel: restantes ? `${dateLabelPdf()} (à ${heure})` : dateLabelPdf(),
+        dateIso: restantes ? `${date}-restantes` : date,
+        titre: restantes ? "Commandes restantes" : "Commandes du jour",
+        commandes: [...choisies].sort(comparateurCommandes(tri, dateEffective)),
+        totauxProduits: totaliser(choisies),
+      });
     } finally {
       setExportEnCours(false);
     }
@@ -210,30 +239,30 @@ export default function CommandesSection({ entrepriseId }) {
     month: "long",
   });
 
-  const visibles = commandes.filter((c) => {
-    if (filtre === "toutes") return true;
-    return etapeCommande(c) === filtre;
-  });
+  const visibles = commandes.filter((c) => filtre === "toutes" || etapeCommande(c) === filtre).sort(comparateurCommandes(tri, dateEffective));
   const valides = commandes.filter((c) => c.statut !== "CANCELED");
 
   // Total à préparer par produit (nom + valeurs d'options) pour la page Aperçu,
   // même regroupement que les tâches automatiques.
-  const totauxProduits = [];
-  const indexProduits = new Map();
-  for (const c of valides) {
-    for (const it of c.items || []) {
-      const options = (it.options || []).join(", ");
-      const valeurs = (it.options || []).map((o) => String(o).split(": ").pop()).join(", ").toLowerCase();
-      const cle = `${String(it.nom).toLowerCase()}|${valeurs}`;
-      if (!indexProduits.has(cle)) {
-        const ligne = { cle, nom: options ? `${it.nom} (${options})` : it.nom, quantite: 0 };
-        indexProduits.set(cle, ligne);
-        totauxProduits.push(ligne);
+  function totaliser(liste) {
+    const totaux = [];
+    const index = new Map();
+    for (const c of liste) {
+      for (const it of c.items || []) {
+        const options = (it.options || []).join(", ");
+        const valeurs = (it.options || []).map((o) => String(o).split(": ").pop()).join(", ").toLowerCase();
+        const cle = `${String(it.nom).toLowerCase()}|${valeurs}`;
+        if (!index.has(cle)) {
+          const ligne = { cle, nom: options ? `${it.nom} (${options})` : it.nom, quantite: 0 };
+          index.set(cle, ligne);
+          totaux.push(ligne);
+        }
+        index.get(cle).quantite += Number(it.quantite) || 0;
       }
-      indexProduits.get(cle).quantite += Number(it.quantite) || 0;
     }
+    return totaux.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   }
-  totauxProduits.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const totauxProduits = totaliser(valides);
   const totalJour = valides.reduce((sum, c) => sum + Number(c.total), 0);
 
   return (
@@ -270,16 +299,22 @@ export default function CommandesSection({ entrepriseId }) {
             </button>
             {exportOuvert && (
               <div className="account-dropdown open">
-                <button
-                  type="button"
-                  className="menu-item"
-                  onClick={() => {
-                    setExportOuvert(false);
-                    exporterPdf();
-                  }}
-                >
-                  {t("PDF (commandes du jour)")}
-                </button>
+                {[
+                  [false, "Journée complète"],
+                  [true, "À ce moment"],
+                ].map(([restantes, libelle]) => (
+                  <button
+                    key={libelle}
+                    type="button"
+                    className="menu-item"
+                    onClick={() => {
+                      setExportOuvert(false);
+                      exporterPdf(restantes);
+                    }}
+                  >
+                    {t(libelle)}
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -403,9 +438,8 @@ export default function CommandesSection({ entrepriseId }) {
             {[
               ["toutes", "Toutes"],
               ["en_attente", "En attente"],
-              ["traitee", "Traitées"],
+              ["traitee", "Acceptées"],
               ["terminee", "Terminées"],
-              ["annulee", "Annulées"],
             ].map(([id, label]) => (
               <button
                 key={id}
@@ -416,6 +450,24 @@ export default function CommandesSection({ entrepriseId }) {
                 {t(label)}
               </button>
             ))}
+            <div className="account-wrap" ref={triRef}>
+              <button type="button" className="admin-icon-btn" aria-label={t("Trier les commandes")} aria-expanded={triOuvert} onClick={() => setTriOuvert((v) => !v)}>
+                <IconTroisPoints width="20" height="20" aria-hidden="true" />
+              </button>
+              {triOuvert && (
+                <div className="account-dropdown open">
+                  {[
+                    ["ramassage", "Heure de ramassage"],
+                    ["prenom", "Prénom"],
+                    ["famille", "Nom de famille"],
+                  ].map(([id, libelle]) => (
+                    <button key={id} type="button" className="menu-item" aria-pressed={tri === id} onClick={() => choisirTri(id)}>
+                      {t(libelle)} {tri === id && <IconCrochet className="gozly-icon" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="admin-list" style={{ maxWidth: "700px" }}>

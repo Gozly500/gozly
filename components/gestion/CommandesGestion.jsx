@@ -7,6 +7,7 @@ import CommandeManuelleModal from "@/components/commandes/CommandeManuelleModal"
 import CommandeEmployeModal from "@/components/moi/CommandeEmployeModal";
 import { chargerProduitsInventaire, creerCommandeManuelle } from "@/lib/commandesNouvelle";
 import { telechargerPdfCommandes } from "@/lib/exportPdf";
+import { comparateurCommandes } from "@/lib/nomClient";
 import EmplacementSelect from "@/components/EmplacementSelect";
 import { getEmplacementSelectionne, setEmplacementSelectionne } from "@/lib/entreprise";
 import { commandeDeSuccursale } from "@/lib/commandesSuccursale";
@@ -162,7 +163,7 @@ export default function CommandesGestion() {
     setExportEnCours(true);
     try {
       const dateLongue = new Date(`${date}T00:00:00`).toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      await telechargerPdfCommandes({ entrepriseNom, dateLabel: dateLongue, dateIso: date, commandes, totauxProduits });
+      await telechargerPdfCommandes({ entrepriseNom, dateLabel: dateLongue, dateIso: date, commandes: [...commandes].sort(comparateurCommandes("prenom", (c) => c.date_ramassage || c.date_commande)), totauxProduits });
     } finally {
       setExportEnCours(false);
     }
