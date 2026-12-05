@@ -3,7 +3,7 @@ import { getSupabaseForToken, getUserEntrepriseParId } from "@/lib/stripeServer"
 import { getServiceClient } from "@/lib/adminServer";
 import { imprimerAutomatiquement } from "@/lib/impressionCommandes";
 import { marquerCommandePrepareeWix, definirStatutWix } from "@/lib/wixClient";
-import { STATUTS_WIX_ORDRE, etapeDuStatutWix, statutWixPourEtape } from "@/lib/statutsWix";
+import { statutWixPourEtape } from "@/lib/statutsWix";
 
 const ETAPES = ["en_attente", "traitee", "terminee"];
 
@@ -11,7 +11,7 @@ const ETAPES = ["en_attente", "traitee", "terminee"];
 // le serveur pour pouvoir déclencher des effets de bord au même endroit
 // (ex: l'impression du bon de commande quand une commande devient Traitée).
 export async function POST(request) {
-  const { entrepriseId, commandeId, etape, statutWix } = await request.json().catch(() => ({}));
+  const { entrepriseId, commandeId, etape } = await request.json().catch(() => ({}));
 
   const token = (request.headers.get("authorization") || "").replace("Bearer ", "");
   if (!token) {
@@ -66,19 +66,16 @@ export async function POST(request) {
     );
   }
 
-  // Commande Wix : on met aussi à jour son statut de préparation chez Wix (sinon elle sonne encore sur leur tableau de bord).
-  //  - modèle Wix du kiosque : `statutWix` est le statut voulu (Pending, Accepted, Ready, In_Delivery, Fulfilled) ;
-  //  - affichages Gozly : « Accepter » = Accepted et « Terminer » = Fulfilled ; avec le réglage « Traiter automatiquement à
-  //    l'acceptation », la commande est Fulfilled dès le premier bouton.
-  // À Fulfilled, la commande est aussi marquée traitée (préparée) chez Wix. Une commande sans fulfillment (Boutique) est
-  // simplement marquée préparée.
+  // Commande Wix, un seul fonctionnement :
+  //  - « Traitée » dans Gozly = Accepted chez Wix ;
+  //  - « Terminer » = Fulfilled et marquée traitée (préparée) chez Wix.
+  // Une commande sans statut de préparation (Wix Boutique) n'est marquée traitée chez Wix qu'à « Terminer ».
   let wix = null;
   let avertissement = null;
   if (commande.source === "wix") {
     const { data: connexion } = await service.from("wix_connexions").select("instance_id, statut").eq("entreprise_id", entreprise.id).maybeSingle();
     if (connexion?.statut === "connecte" && connexion.instance_id) {
-      const { data: reglage } = await service.from("entreprises").select("*").eq("id", entreprise.id).maybeSingle();
-      const voulu = STATUTS_WIX_ORDRE.includes(statutWix) ? statutWix : statutWixPourEtape(etape, !!reglage?.commandes_traiter_auto);
+      const voulu = statutWixPourEtape(etape);
       wix = await definirStatutWix(connexion.instance_id, commande.source_id, voulu, commande.wix_fulfillment_id || null);
       if (wix.ok) {
         const maj = { statut_wix: voulu, wix_fulfillment_id: wix.fulfillmentId };
@@ -92,11 +89,8 @@ export async function POST(request) {
         }
         // Colonnes absentes (commandes_modele_wix.sql pas exécuté) : l'erreur est ignorée.
         await service.from("commandes_en_ligne").update(maj).eq("id", commande.id).then(() => {}, () => {});
-        if (statutWix && etapeDuStatutWix(voulu) !== etape) {
-          await service.from("commandes_en_ligne").update({ etape: etapeDuStatutWix(voulu) }).eq("id", commande.id);
-        }
       } else if (wix.aucun) {
-        if (etape !== "en_attente" && commande.statut_preparation !== "FULFILLED") {
+        if (etape === "terminee" && commande.statut_preparation !== "FULFILLED") {
           wix = await marquerCommandePrepareeWix(connexion.instance_id, commande.source_id, commande.brut?.lineItems || []);
           if (wix.ok) await service.from("commandes_en_ligne").update({ statut_preparation: "FULFILLED" }).eq("id", commande.id);
           else console.error("Marquer préparée chez Wix:", wix.status, wix.detail);

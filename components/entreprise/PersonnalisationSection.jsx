@@ -64,17 +64,6 @@ const OPTIONS_RETENTION_DEMANDES = [
   { id: "12", label: "12 mois" },
 ];
 
-const OPTIONS_SON_COMMANDES = [
-  { id: "une_fois", label: "Une seule fois" },
-  { id: "continu", label: "En continu jusqu'à ce que la commande soit prise" },
-];
-
-const OPTIONS_KIOSQUE_COMMANDES = [
-  { id: "liste", label: "Liste (cartes des commandes du jour)" },
-  { id: "sections", label: "3 sections (En attente, Acceptées, Terminées)" },
-  { id: "wix", label: "Statuts Wix (En attente, Acceptée, Prête, Terminée)" },
-];
-
 const OPTIONS_MODELE_HORAIRE = [
   { id: "classique", label: "Classique" },
   { id: "tableau", label: "Tableau" },
@@ -87,11 +76,6 @@ const OPTIONS_AFFICHAGE_DISPOS = [
 ];
 
 const OPTIONS_NON_DISPO = [
-  { id: "desactive", label: "Désactivé" },
-  { id: "active", label: "Activé" },
-];
-
-const OPTIONS_TRAITER_AUTO = [
   { id: "desactive", label: "Désactivé" },
   { id: "active", label: "Activé" },
 ];
@@ -438,7 +422,6 @@ export const MODULES_PERSONNALISATION = [
     label: "Commandes",
     categories: [
       { id: "general", label: "Général" },
-      { id: "kiosque", label: "Kiosque" },
       { id: "impression", label: "Impression" },
     ],
   },
@@ -467,12 +450,9 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
   const [retentionVentes, setRetentionVentes] = useState("12");
   const [terminalNom, setTerminalNom] = useState("");
   const [impressionManuelles, setImpressionManuelles] = useState("desactivee");
-  const [kiosqueCommandes, setKiosqueCommandes] = useState("liste");
-  const [traiterAuto, setTraiterAuto] = useState("desactive");
   const [modeleHoraire, setModeleHoraire] = useState("classique");
   const [affichageDispos, setAffichageDispos] = useState("horaire");
   const [nonDispo, setNonDispo] = useState("desactive");
-  const [sonCommandes, setSonCommandes] = useState("une_fois");
   const [commandesVersTaches, setCommandesVersTaches] = useState("active");
   const [planifDansCommandes, setPlanifDansCommandes] = useState("desactive");
   const [lieuWix, setLieuWix] = useState(""); // "" = toutes les succursales
@@ -528,16 +508,6 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
     setLieuWix(entrepriseData?.wix_lieu_nom || "");
     setPlanifDansCommandes(entrepriseData?.commandes_planning_integre ? "active" : "desactive");
 
-    // Mode d'affichage du kiosque : lu à part (colonne de commandes_kiosque_mode.sql, absente tant que le SQL n'est pas exécuté).
-    const { data: kiosqueData, error: kiosqueErreur } = await supabase.from("entreprises").select("commandes_kiosque_mode").eq("id", entrepriseId).maybeSingle();
-    if (!kiosqueErreur) setKiosqueCommandes(["sections", "wix"].includes(kiosqueData?.commandes_kiosque_mode) ? kiosqueData.commandes_kiosque_mode : "liste");
-    // « Traiter automatiquement à l'acceptation » : colonne de commandes_traitement_copies.sql (absente tant que le SQL n'est pas exécuté).
-    const { data: autoData, error: autoErreur } = await supabase.from("entreprises").select("commandes_traiter_auto").eq("id", entrepriseId).maybeSingle();
-    if (!autoErreur) setTraiterAuto(autoData?.commandes_traiter_auto ? "active" : "desactive");
-    // Son des nouvelles commandes : colonne de commandes_son_mode.sql (absente tant que le SQL n'est pas exécuté : comportement selon l'affichage).
-    const { data: sonData, error: sonErreur } = await supabase.from("entreprises").select("commandes_son_mode").eq("id", entrepriseId).maybeSingle();
-    if (!sonErreur && sonData?.commandes_son_mode) setSonCommandes(sonData.commandes_son_mode === "continu" ? "continu" : "une_fois");
-    else if (!kiosqueErreur) setSonCommandes(["sections", "wix"].includes(kiosqueData?.commandes_kiosque_mode) ? "continu" : "une_fois");
 
     // Modèle d'horaire : colonne de horaire_modele.sql (absente tant que le SQL n'est pas exécuté : classique).
     const { data: modeleData, error: modeleErreur } = await supabase.from("entreprises").select("horaire_modele").eq("id", entrepriseId).maybeSingle();
@@ -627,36 +597,6 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
     setMsg(error ? { type: "err", text: t("L'enregistrement a échoué.") } : { type: "ok", text: t("Préférence enregistrée.") });
   }
 
-  async function handleChangeKiosqueCommandes(value) {
-    setKiosqueCommandes(value);
-    setSaving(true);
-    setMsg(null);
-
-    const { error } = await supabase.from("entreprises").update({ commandes_kiosque_mode: value }).eq("id", entrepriseId);
-
-    setSaving(false);
-    setMsg(
-      error
-        ? { type: "err", text: t("L'enregistrement a échoué. As-tu exécuté commandes_kiosque_mode.sql dans Supabase?") }
-        : { type: "ok", text: t("Préférence enregistrée. Recharge le kiosque pour l'appliquer.") }
-    );
-  }
-
-  async function handleChangeTraiterAuto(value) {
-    setTraiterAuto(value);
-    setSaving(true);
-    setMsg(null);
-
-    const { error } = await supabase.from("entreprises").update({ commandes_traiter_auto: value === "active" }).eq("id", entrepriseId);
-
-    setSaving(false);
-    setMsg(
-      error
-        ? { type: "err", text: t("L'enregistrement a échoué. As-tu exécuté commandes_traitement_copies.sql dans Supabase?") }
-        : { type: "ok", text: t("Préférence enregistrée. Recharge le kiosque pour l'appliquer.") }
-    );
-  }
-
   async function handleChangeModeleHoraire(value) {
     setModeleHoraire(value);
     setSaving(true);
@@ -699,21 +639,6 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
       error
         ? { type: "err", text: t("L'enregistrement a échoué. As-tu exécuté disponibilites.sql dans Supabase?") }
         : { type: "ok", text: t("Préférence enregistrée.") }
-    );
-  }
-
-  async function handleChangeSonCommandes(value) {
-    setSonCommandes(value);
-    setSaving(true);
-    setMsg(null);
-
-    const { error } = await supabase.from("entreprises").update({ commandes_son_mode: value }).eq("id", entrepriseId);
-
-    setSaving(false);
-    setMsg(
-      error
-        ? { type: "err", text: t("L'enregistrement a échoué. As-tu exécuté commandes_son_mode.sql dans Supabase?") }
-        : { type: "ok", text: t("Préférence enregistrée. Recharge le kiosque pour l'appliquer.") }
     );
   }
 
@@ -1109,36 +1034,6 @@ export default function PersonnalisationSection({ entrepriseId, module, categori
                 options={OPTIONS_COMMANDES_VERS_TACHES}
                 value={commandesVersTaches}
                 onChange={handleChangeCommandesVersTaches}
-                disabled={saving}
-              />
-          </div>
-        )}
-        {dans("commandes", "kiosque") && (
-          <div className="param-liste">
-              <ParametreSelect
-                label={t("Affichage du kiosque des commandes")}
-                info={t("Liste : une seule liste de cartes avec les commandes du jour (les précommandes sont dans « Commandes à venir »). 3 sections : En attente, Acceptées et Terminées, peu importe la date ; l'écran ne se vide pas à minuit, seules les terminées sont nettoyées. Statuts Wix : les mêmes sections que Wix Restaurants (En attente, Acceptée, Prête, En livraison, Terminée). Recharge le kiosque après un changement.")}
-                options={OPTIONS_KIOSQUE_COMMANDES}
-                value={kiosqueCommandes}
-                onChange={handleChangeKiosqueCommandes}
-                disabled={saving}
-              />
-              {kiosqueCommandes !== "wix" && (
-                <ParametreSelect
-                  label={t("Traiter automatiquement à l'acceptation")}
-                  info={t("Désactivé : « Accepter » met la commande Wix Restaurants dans Acceptée chez Wix, puis « Terminer » la marque traitée. Activé : le bouton « Traitée » marque la commande traitée chez Wix tout de suite, et « Terminer » la met de côté dans Gozly. Une commande Wix Boutique a toujours le bouton « Traitée ». Recharge le kiosque après un changement.")}
-                  options={OPTIONS_TRAITER_AUTO}
-                  value={traiterAuto}
-                  onChange={handleChangeTraiterAuto}
-                  disabled={saving}
-                />
-              )}
-              <ParametreSelect
-                label={t("Son des nouvelles commandes en ligne")}
-                info={t("Une seule fois : le son joue une fois quand une commande en ligne arrive. En continu : il se répète toutes les quelques secondes jusqu'à ce que la commande soit prise en charge (3 sections : quand tu la passes de « En attente » à « Traitées » ; liste : quand tu touches la commande ou le bouton « Arrêter le son »). Vaut pour les deux affichages. Le son doit être activé sur le kiosque (bouton « Activer le son »). Recharge le kiosque après un changement.")}
-                options={OPTIONS_SON_COMMANDES}
-                value={sonCommandes}
-                onChange={handleChangeSonCommandes}
                 disabled={saving}
               />
           </div>

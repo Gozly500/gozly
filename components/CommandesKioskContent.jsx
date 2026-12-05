@@ -15,7 +15,6 @@ import { chargerProduitsInventaire, chargerCategoriesInventaire, creerCommandeMa
 import { useSignalDirect } from "@/lib/useSignalDirect";
 import { synchroniserCommandes, changerEtapeCommande, imprimerCommande, impressionActive, annulerCommande, modifierCommandeEnLigne, planifierSynchro } from "@/lib/commandesClient";
 import { estOuvertMaintenant } from "@/lib/horairesOuverture";
-import { COLONNES_WIX, etapeDuStatutWix, colonneWix, statutSuivantWix, statutPrecedentWix, typeCommande, motAcceptee } from "@/lib/statutsWix";
 import { imprimerBonsLocaux } from "@/lib/impressionLocale";
 import { saisieGozlyActive } from "@/lib/saisieGozly";
 import {
@@ -34,13 +33,6 @@ import {
 } from "@/lib/commandes";
 import { IconTroisPoints, IconCalendrier, IconCloche, IconClocheBarree, IconCrochet, IconDocument, IconFlecheDroite, IconFlecheGauche, IconImprimante, IconLocalisation, IconX } from "@/components/icons/Pictogrammes";
 
-
-// Les titres et libellés de boutons viennent du dictionnaire (kq.c.col.<id>, kq.c.traiter / kq.c.terminer).
-const COLONNES = [
-  { id: "en_attente", suivante: "traitee", couleur: "#ffd479" },
-  { id: "traitee", suivante: "terminee", couleur: "#8ab4ff" },
-  { id: "terminee", suivante: null, couleur: "#7ee2a8" },
-];
 
 // Sans accents ni majuscules, pour chercher « eve » et trouver « Ève ».
 function normaliser(x) {
@@ -197,17 +189,7 @@ export default function CommandesKioskContent() {
       window.localStorage.setItem("gozly_cmd_tri", id);
     } catch {}
   }
-  // Affichage choisi dans Modules : "liste" (cartes, commandes du jour) ou "sections" (En attente / Traitées / Terminées).
-  const [modeKiosque, setModeKiosque] = useState("liste");
-  const modeWix = modeKiosque === "wix"; // sections = statuts de préparation de Wix (En attente, Acceptée, Prête, En livraison, Terminée)
-  const modeSections = modeKiosque === "sections" || modeWix;
-  // Son des nouvelles commandes en ligne choisi dans Modules : "une_fois" | "continu" (null = selon l'affichage, comme avant).
-  const [sonMode, setSonMode] = useState(null);
-  // « Traiter automatiquement à l'acceptation » (Modules) : le premier bouton dit « Traitée » et la commande est traitée chez Wix.
-  const [traiterAuto, setTraiterAuto] = useState(false);
   const [pret, setPret] = useState(false); // premier chargement terminé (pas de son pour les commandes déjà là)
-  const [aConfirmer, setAConfirmer] = useState(() => new Set()); // liste + son continu : commandes en ligne pas encore vues
-  const [masquees, setMasquees] = useState(() => new Set()); // commandes terminées « vidées » de l'écran (mode sections)
   const [recherche, setRecherche] = useState("");
   const [rechercheOuverte, setRechercheOuverte] = useState(false); // tablette : fenêtre de recherche avec le clavier Gozly
   const [tablette, setTablette] = useState(false);
@@ -245,15 +227,6 @@ export default function CommandesKioskContent() {
       if (eid) {
         const { data } = await supabase.from("entreprises").select("nom").eq("id", eid).maybeSingle();
         if (!ignore) setEntrepriseNom(data?.nom || "");
-        // Colonne ajoutée par commandes_kiosque_mode.sql : tant qu'elle n'existe pas, mode liste.
-        const { data: reglage, error: erreurReglage } = await supabase.from("entreprises").select("commandes_kiosque_mode").eq("id", eid).maybeSingle();
-        if (!ignore && !erreurReglage && (reglage?.commandes_kiosque_mode === "sections" || reglage?.commandes_kiosque_mode === "wix")) setModeKiosque(reglage.commandes_kiosque_mode);
-        // Colonne ajoutée par commandes_son_mode.sql : tant qu'elle n'existe pas, le son suit l'affichage (continu en 3 sections, une fois en liste).
-        const { data: son, error: erreurSon } = await supabase.from("entreprises").select("commandes_son_mode").eq("id", eid).maybeSingle();
-        if (!ignore && !erreurSon && son?.commandes_son_mode) setSonMode(son.commandes_son_mode === "continu" ? "continu" : "une_fois");
-        // Colonne de commandes_traitement_copies.sql : tant qu'elle n'existe pas, « Accepter » puis « Terminer ».
-        const { data: auto, error: erreurAuto } = await supabase.from("entreprises").select("commandes_traiter_auto").eq("id", eid).maybeSingle();
-        if (!ignore && !erreurAuto) setTraiterAuto(!!auto?.commandes_traiter_auto);
         // Le son reste voulu d'une fois à l'autre (rechargement, retour au kiosque, tablette qui se rallume) : mémorisé sur cet appareil.
         // Le navigateur exige un toucher pour jouer un son : on essaie tout de suite, sinon le premier toucher sur l'écran le réactive.
         try {
@@ -265,10 +238,6 @@ export default function CommandesKioskContent() {
             });
           }
         } catch {}
-        try {
-          const ids = JSON.parse(window.localStorage.getItem(`gozly_cmd_masquees_${eid}`) || "[]");
-          if (!ignore && Array.isArray(ids)) setMasquees(new Set(ids));
-        } catch {}
         const { data: empData } = await supabase.from("emplacements").select("*").eq("entreprise_id", eid).order("created_at", { ascending: true });
         const listeEmp = empData || [];
         if (!ignore) {
@@ -278,7 +247,6 @@ export default function CommandesKioskContent() {
             if (sauve && listeEmp.some((e) => e.id === sauve)) setEmplacementId(sauve);
           } catch {}
         }
-        // Seulement une fois le mode connu : sinon un premier chargement en mode liste pourrait écraser les données du mode 3 sections.
         if (!ignore) setEntrepriseId(eid);
       }
       setChecking(false);
@@ -299,20 +267,11 @@ export default function CommandesKioskContent() {
       .select("*")
       .eq("entreprise_id", entrepriseId)
       .neq("canal", "POS"); // les ventes du point de vente ne passent pas par la cuisine
-    if (modeSections) {
-      // 3 sections : toutes les commandes récentes ou à venir, peu importe leur date (elles arrivent
-      // dans « En attente »). Les 14 derniers jours suffisent pour ne pas traîner tout l'historique.
-      const depuis14 = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
-      requete = requete
-        .or(`date_ramassage.gte.${depuis14},and(date_ramassage.is.null,date_commande.gte.${depuis14})`)
-        .limit(400);
-    } else {
-      // Liste : aujourd'hui et avant seulement (les précommandes sont dans « Commandes à venir »).
-      const finAujourdhui = bornesJour(dateAujourdhui()).fin;
-      requete = requete.or(
-        `and(date_ramassage.gte.${depuis},date_ramassage.lt.${finAujourdhui}),and(date_ramassage.is.null,date_commande.gte.${depuis})`
-      );
-    }
+    // Aujourd'hui et avant seulement (les précommandes sont dans « Commandes à venir »).
+    const finAujourdhui = bornesJour(dateAujourdhui()).fin;
+    requete = requete.or(
+      `and(date_ramassage.gte.${depuis},date_ramassage.lt.${finAujourdhui}),and(date_ramassage.is.null,date_commande.gte.${depuis})`
+    );
     const { data } = await requete;
 
     // Ordre chronologique du ramassage (ou de la commande sans ramassage).
@@ -320,7 +279,7 @@ export default function CommandesKioskContent() {
     if (dejaCharge.current) anim.preparer();
     dejaCharge.current = true;
     setCommandes(liste);
-  }, [entrepriseId, modeKiosque, emplacementId, emplacements]);
+  }, [entrepriseId, emplacementId, emplacements]);
 
   // Commandes à venir : ramassage à partir de demain (jusqu'à 500, les plus proches d'abord).
   const chargerAvenir = useCallback(async () => {
@@ -335,7 +294,7 @@ export default function CommandesKioskContent() {
       .order("date_ramassage", { ascending: true })
       .limit(500);
     setAvenir((data || []).filter((c) => c.statut !== "CANCELED" && commandeDeSuccursale(c, emplacementId, emplacements)));
-  }, [entrepriseId, modeKiosque, emplacementId, emplacements]);
+  }, [entrepriseId, emplacementId, emplacements]);
 
   useEffect(() => {
     if (!entrepriseId) return;
@@ -383,13 +342,8 @@ export default function CommandesKioskContent() {
     if (entrepriseId) impressionActive(entrepriseId).then(setImprimanteActive);
   }, [entrepriseId]);
 
-  // Toute nouvelle commande arrive « En attente » : le son continu dure tant qu'il en reste une (liste : y compris les précommandes à accepter).
-  const cacheeWix = (c) => modeWix && typeCommande(c) === "boutique"; // le modèle Wix est celui de Wix Restaurants
-  const nbEnAttente = [...commandes, ...(modeKiosque === "liste" ? avenir : [])].filter((c) => etapeCommande(c) === "en_attente" && !cacheeWix(c)).length;
-  const sonContinu = (sonMode ?? "continu") === "continu";
-  const boucleSon = sonContinu && nbEnAttente > 0;
-  // Bandeau « nouvelle commande en ligne » : celles arrivées et pas encore vues (retirées dès qu'elles sont terminées ou annulées).
-  const nbAConfirmer = modeKiosque === "liste" ? [...commandes, ...avenir].filter((c) => aConfirmer.has(c.id) && etapeCommande(c) !== "terminee" && etapeCommande(c) !== "annulee").length : 0;
+  // Toute nouvelle commande arrive « En attente » : le son se répète tant qu'il en reste une (y compris les précommandes).
+  const boucleSon = [...commandes, ...avenir].some((c) => etapeCommande(c) === "en_attente");
 
   // Son en boucle tant qu'une commande attend : on le joue, et 5 secondes
   // après la fin on le rejoue, jusqu'à ce que plus rien ne soit "En attente" (3 sections) ou à confirmer (liste), en mode continu.
@@ -421,17 +375,14 @@ export default function CommandesKioskContent() {
     };
   }, [son, boucleSon]);
 
-  // Nouvelle commande en ligne (jour ou à venir), peu importe l'affichage :
-  //  - son « une seule fois » : on le joue une fois ;
-  //  - son « continu » : 3 sections, la boucle ci-dessus repart toute seule (la commande arrive « En attente ») ;
-  //    liste, la commande est notée « à confirmer » et la boucle dure jusqu'à ce qu'on la touche ou qu'on arrête le son.
+  // Nouvelle commande en ligne (jour ou à venir) : le son repart tout seul (ci-dessus), et son bon est cherché tout de suite.
   const dejaVuesRef = useRef(null);
   useEffect(() => {
     if (!pret) return;
     const toutes = [...commandes, ...avenir];
     const ids = new Set(toutes.map((c) => c.id));
     if (dejaVuesRef.current === null) {
-      dejaVuesRef.current = ids; // premier chargement : pas de son
+      dejaVuesRef.current = ids; // premier chargement
       return;
     }
     const nouvelles = toutes.filter((c) => !dejaVuesRef.current.has(c.id) && c.source !== "manuel");
@@ -440,13 +391,7 @@ export default function CommandesKioskContent() {
     // Le bon est mis en file par le serveur quelques secondes après la commande : la tablette le cherche tout de suite,
     // puis encore deux fois (même la nuit, quand la synchro est espacée).
     for (const delai of [0, 8000, 20000]) setTimeout(() => imprimerBonsLocaux(entrepriseId, horairesRef.current.emplacementId).catch(() => {}), delai);
-    if (sonContinu) return; // la boucle repart toute seule : la commande arrive « En attente »
-    if (son) {
-      if (!audioRef.current) audioRef.current = obtenirLecteurSon();
-      audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(() => setSonVerrouille(true));
-    }
-  }, [commandes, avenir, pret, modeKiosque, son, sonContinu]);
+  }, [commandes, avenir, pret]);
 
   // Son voulu mais verrouillé par le navigateur : le premier toucher n'importe où sur l'écran le réactive (sans bruit).
   useEffect(() => {
@@ -482,16 +427,6 @@ export default function CommandesKioskContent() {
     };
   }, [sonActif]);
 
-  // Liste + son continu : toucher une commande, ou « Arrêter le son », la marque comme vue.
-  function confirmerVue(id) {
-    setAConfirmer((prev) => {
-      if (!prev.has(id)) return prev;
-      const suivant = new Set(prev);
-      suivant.delete(id);
-      return suivant;
-    });
-  }
-
   // Activer le son : on joue le son tout de suite, PENDANT le toucher. Sur iPad/iPhone, un son doit d'abord être lancé
   // par un geste de l'utilisateur sur ce même lecteur audio, sinon les sons joués plus tard (nouvelle commande) sont
   // refusés. Ça sert aussi de confirmation : on entend que le son fonctionne.
@@ -525,16 +460,6 @@ export default function CommandesKioskContent() {
         : { type: "err", text: error || t("kq.c.impressionEchec") }
     );
     setTimeout(() => setMessage(null), 4000);
-  }
-
-  // Mode 3 sections : « Vider » cache les commandes terminées affichées (mémorisé sur cet appareil).
-  function viderTerminees(liste) {
-    const suivant = new Set(masquees);
-    for (const c of liste) suivant.add(c.id);
-    setMasquees(suivant);
-    try {
-      window.localStorage.setItem(`gozly_cmd_masquees_${entrepriseId}`, JSON.stringify([...suivant].slice(-400)));
-    } catch {}
   }
 
   async function retirer(commande) {
@@ -598,14 +523,14 @@ export default function CommandesKioskContent() {
     />
   );
 
-  async function passer(commande, etape, statutWix = null) {
+  async function passer(commande, etape) {
     setEnCours(commande.id);
     // Mise à jour immédiate à l'écran, puis confirmation du serveur.
     anim.preparer();
-    const maj = statutWix ? { etape, statut_wix: statutWix } : { etape };
+    const maj = { etape };
     setCommandes((prev) => prev.map((c) => (c.id === commande.id ? { ...c, ...maj } : c)));
     setAvenir((prev) => prev.map((c) => (c.id === commande.id ? { ...c, ...maj } : c)));
-    const { ok, error, avertissement } = await changerEtapeCommande(entrepriseId, commande.id, etape, statutWix);
+    const { ok, error, avertissement } = await changerEtapeCommande(entrepriseId, commande.id, etape);
     if (!ok || avertissement) {
       setMessage({ type: "err", text: ok ? t("kq.c.wixNonMaj") : error });
       setTimeout(() => setMessage(null), 8000);
@@ -614,9 +539,6 @@ export default function CommandesKioskContent() {
     await chargerAvenir();
     setEnCours(null);
   }
-
-  // Modèle Wix : passer une commande à un statut Wix (l'étape Gozly en est déduite).
-  const passerWix = (commande, statut) => passer(commande, etapeDuStatutWix(statut), statut);
 
   if (checking) {
     return (
@@ -667,11 +589,7 @@ export default function CommandesKioskContent() {
   const debutAujourdhui = bornesJour(dateAujourdhui()).debut;
   // Mode liste : une commande à venir encore « En attente » (nouvelle) s'affiche dans la liste du jour avec le bouton « Traitée ».
   const estAvenirAConfirmer = (c) => etapeCommande(c) === "en_attente" && !!c.date_ramassage && jourQuebec(c.date_ramassage) > dateAujourdhui();
-  const visibles = commandes.filter((c) => etapeCommande(c) !== "annulee" && !cacheeWix(c) && correspondRecherche(c, recherche));
-  // Modèle Wix : la section d'une commande vient de son statut Wix. La colonne « En livraison » n'apparaît que s'il y a une livraison.
-  const idColonne = (c) => (modeWix ? colonneWix(c, etapeCommande(c)) : etapeCommande(c));
-  const colonnesAffichees = modeWix ? COLONNES_WIX.filter((col) => col.id !== "livraison" || visibles.some((c) => c.mode === "livraison" || idColonne(c) === "livraison")) : COLONNES;
-
+  const visibles = commandes.filter((c) => etapeCommande(c) !== "annulee" && correspondRecherche(c, recherche));
   // Commandes à venir filtrées (dates + recherche) et regroupées par jour de ramassage.
   const avenirFiltre = avenir.filter((c) => {
     const jour = jourQuebec(c.date_ramassage);
@@ -691,20 +609,14 @@ export default function CommandesKioskContent() {
   }
   if (tri !== "ramassage") for (const g of jours) g.commandes.sort(comparateurCommandes(tri, dateEffective));
   const demain = decalerJour(dateAujourdhui(), 1);
-  const debutHier = bornesJour(decalerJour(dateAujourdhui(), -1)).debut;
 
-  // Terminées affichées : mode liste = celles d'aujourd'hui ; 3 sections = celles d'hier et d'aujourd'hui,
-  // sauf celles « vidées » (le nettoyage : les plus anciennes disparaissent toutes seules).
-  const terminesAffichees = (c) =>
-    etapeCommande(c) === "terminee" &&
-    (modeSections
-      ? new Date(dateEffective(c)) >= new Date(debutHier) && !masquees.has(c.id)
-      : new Date(dateEffective(c)) >= new Date(debutAujourdhui));
+  // Terminées affichées : celles d'aujourd'hui.
+  const terminesAffichees = (c) => etapeCommande(c) === "terminee" && new Date(dateEffective(c)) >= new Date(debutAujourdhui);
 
-  // Mode liste : toutes les commandes du jour dans une seule liste. Les commandes à faire d'abord (par heure de
+  // Toutes les commandes du jour dans une seule liste. Les commandes à faire d'abord (par heure de
   // ramassage), puis les terminées. Pas d'étape « En attente » : une commande à faire est une commande « Traitée ».
   const parHeure = comparateurCommandes(tri, dateEffective);
-  const nouvellesAvenir = modeKiosque === "liste" ? avenir.filter((c) => estAvenirAConfirmer(c) && correspondRecherche(c, recherche)).sort(parHeure) : [];
+  const nouvellesAvenir = avenir.filter((c) => estAvenirAConfirmer(c) && correspondRecherche(c, recherche)).sort(parHeure);
   const aFaireListe = [...nouvellesAvenir, ...visibles.filter((c) => etapeCommande(c) !== "terminee").sort(parHeure)];
   const terminesListe = visibles.filter(terminesAffichees).sort(parHeure);
   const aAfficherListe = [...aFaireListe, ...terminesListe];
@@ -716,7 +628,7 @@ export default function CommandesKioskContent() {
     const vues = new Set();
     for (const c of sources) {
       const etape = etapeCommande(c);
-      if (vues.has(c.id) || etape === "terminee" || etape === "annulee" || cacheeWix(c)) continue;
+      if (vues.has(c.id) || etape === "terminee" || etape === "annulee") continue;
       vues.add(c.id);
       for (const it of c.items || []) {
         const options = (it.options || []).join(", ");
@@ -729,10 +641,8 @@ export default function CommandesKioskContent() {
     return [...totaux.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
   };
 
-  // Boutons : « Accepter » (Wix Restaurants) ou « Traitée » (Boutique, saisie à la main, ou traitement automatique), puis « Terminer ».
-  // En affichage « Statuts Wix », les sections suivent les étapes de Wix.
-  const libellePremier = (c) => t(motAcceptee(c, traiterAuto && !modeWix) ? "kq.c.wix.Accepted" : "kq.c.traitee");
-  const cleStade = (c) => (etapeCommande(c) === "traitee" && motAcceptee(c, traiterAuto) ? "acceptee" : etapeCommande(c));
+  // Un seul fonctionnement : « Traitée » (acceptée, aussi chez Wix) puis « Terminer » (traitée chez Wix).
+  const cleStade = (c) => (etapeCommande(c) === "traitee" ? "acceptee" : etapeCommande(c));
   const boutonSuivantListe = (c) => {
     const etape = etapeCommande(c);
     if (etape !== "en_attente" && etape !== "traitee") return null;
@@ -740,7 +650,7 @@ export default function CommandesKioskContent() {
     return (
       <button className="submit-btn" disabled={enCours === c.id} onClick={() => passer(c, suivante)}>
         {suivante === "traitee" ? (
-          <>{libellePremier(c)} <IconFlecheDroite className="gozly-icon-inline" /></>
+          <>{t("kq.c.traitee")} <IconFlecheDroite className="gozly-icon-inline" /></>
         ) : (
           <>{t("kq.c.terminer")} <IconCrochet className="gozly-icon" /></>
         )}
@@ -748,13 +658,13 @@ export default function CommandesKioskContent() {
     );
   };
 
-  function renderCarte(c, col, liste = false) {
+  function renderCarte(c) {
     const modeTexte = libelleMode(c.mode) ? t(`kq.c.mode.${c.mode}`) : null;
     const clePaiement = c.statut_paiement === "PARTIALLY_REFUNDED" ? "REFUNDED" : c.statut_paiement;
     const paiement = libellePaiement(c) ? t(`kq.c.pay.${clePaiement}`) : null;
     const etat = etatCommande(c);
     return (
-      <article className={`cmd-kiosk-card${liste && etapeCommande(c) === "terminee" ? " cmd-kiosk-card-finie" : ""}${etapeCommande(c) === "en_attente" ? " cmd-kiosk-card-attente" : ""}`} key={c.id} ref={anim.ref(c.id)} onClick={() => aConfirmer.size > 0 && confirmerVue(c.id)}>
+      <article className={`cmd-kiosk-card${etapeCommande(c) === "terminee" ? " cmd-kiosk-card-finie" : ""}${etapeCommande(c) === "en_attente" ? " cmd-kiosk-card-attente" : ""}`} key={c.id} ref={anim.ref(c.id)}>
         <div className="cmd-kiosk-card-top">
           <strong>#{c.numero || "—"}</strong>
           <span>{libelleRamassage(c, locale) ? t("kq.c.ramassageHeure", { h: libelleRamassage(c, locale) }) : heureCommande(c.date_commande, locale)}</span>
@@ -762,12 +672,12 @@ export default function CommandesKioskContent() {
         {c.client_nom && <div className="cmd-kiosk-client">{c.client_nom}</div>}
         {noteCommande(c) && <div className="cmd-kiosk-note"><IconDocument className="gozly-icon" /> {noteCommande(c)}</div>}
         <div className="cmd-kiosk-tags">
-          {liste && etapeCommande(c) === "terminee" && (
+          {etapeCommande(c) === "terminee" && (
             <span className="cmd-kiosk-tag" style={{ color: etat.couleur, fontWeight: 700 }}>
               <IconCrochet className="gozly-icon" /> {t("kq.c.terminee")}
             </span>
           )}
-          {liste && etapeCommande(c) !== "terminee" && (
+          {etapeCommande(c) !== "terminee" && (
             <span className="cmd-kiosk-tag" style={{ color: etat.couleur, fontWeight: 700 }}>
               {t(`kq.c.stade.${cleStade(c)}`)}
             </span>
@@ -798,46 +708,14 @@ export default function CommandesKioskContent() {
               <IconImprimante className="gozly-icon" /> {t("kq.c.imprimer")}
             </button>
           )}
-          {liste ? (
-            boutonSuivantListe(c)
-          ) : modeWix ? (
-            <>
-              {statutPrecedentWix(c, col.id) && (
-                <button className="admin-icon-btn" disabled={enCours === c.id} onClick={() => passerWix(c, statutPrecedentWix(c, col.id))}>
-                  <IconFlecheGauche className="gozly-icon" /> {t("kq.c.retour")}
-                </button>
-              )}
-              {statutSuivantWix(c, col.id) && (
-                <button className="submit-btn" disabled={enCours === c.id} onClick={() => passerWix(c, statutSuivantWix(c, col.id))}>
-                  {t(`kq.c.wix.${statutSuivantWix(c, col.id)}`)} <IconFlecheDroite className="gozly-icon-inline" />
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              {col.id !== "en_attente" && (
-                <button className="admin-icon-btn" disabled={enCours === c.id} onClick={() => passer(c, col.id === "terminee" ? "traitee" : "en_attente")}>
-                  <IconFlecheGauche className="gozly-icon" /> {t("kq.c.retour")}
-                </button>
-              )}
-              {col.suivante && (
-                <button className="submit-btn" disabled={enCours === c.id} onClick={() => passer(c, col.suivante)}>
-                  {col.suivante === "traitee" ? (
-                    <>{libellePremier(c)} <IconFlecheDroite className="gozly-icon-inline" /></>
-                  ) : (
-                    <>{t("kq.c.terminer")} <IconCrochet className="gozly-icon" /></>
-                  )}
-                </button>
-              )}
-            </>
-          )}
+          {boutonSuivantListe(c)}
           {menuManuelle(c)}
         </div>
       </article>
     );
   }
 
-  // Tableau des commandes à venir (les deux modes). En mode 3 sections, les vraies étapes et le bouton « Traiter » sont gardés.
+  // Tableau des commandes à venir.
   const vueAvenir = (
         <div className="cmd-kiosk-avenir">
           <div className="cmd-kiosk-filtres">
@@ -912,15 +790,10 @@ export default function CommandesKioskContent() {
                               {noteCommande(c) && <div className="cmd-kiosk-note"><IconDocument className="gozly-icon" /> {noteCommande(c)}</div>}
                             </td>
                             <td style={{ whiteSpace: "nowrap", fontWeight: 700 }}>{formatMontant(c.total, locale)}</td>
-                            <td style={{ color: etatTexte.couleur, fontWeight: 600, whiteSpace: "nowrap" }}>{etatTexte.id === "traitee" && motAcceptee(c, traiterAuto) ? t("kq.c.stade.acceptee") : t(`kq.c.etat.${etatTexte.id}`)}</td>
+                            <td style={{ color: etatTexte.couleur, fontWeight: 600, whiteSpace: "nowrap" }}>{etatTexte.id === "traitee" ? t("kq.c.stade.acceptee") : t(`kq.c.etat.${etatTexte.id}`)}</td>
                             <td>
                               <div className="cmd-kiosk-table-actions">
-                                {modeSections && etat.id === "en_attente" && (
-                                  <button className="submit-btn" disabled={enCours === c.id} onClick={() => passer(c, "traitee", modeWix ? "Accepted" : null)}>
-                                    {libellePremier(c)} <IconFlecheDroite className="gozly-icon-inline" />
-                                  </button>
-                                )}
-                                {modeKiosque === "liste" && estAvenirAConfirmer(c) && boutonSuivantListe(c)}
+                                {estAvenirAConfirmer(c) && boutonSuivantListe(c)}
                                 {imprimanteActive && (
                                   <button className="admin-icon-btn" onClick={() => imprimer(c)} aria-label={t("kq.c.imprimerBon")}>
                                     <IconImprimante className="gozly-icon" /> {t("kq.c.imprimer")}
@@ -1005,58 +878,18 @@ export default function CommandesKioskContent() {
         </button>
       )}
 
-      {nbAConfirmer > 0 && (
-        <div className="cmd-kiosk-alerte" role="status">
-          <span>
-            <IconCloche className="gozly-icon" /> {t("kq.c.nouvelleEnLigne")}
-          </span>
-          <button type="button" className="admin-icon-btn" onClick={() => setAConfirmer(new Set())}>
-            {t("kq.c.arreterSon")}
-          </button>
-        </div>
-      )}
-
       {vue === "avenir" ? (
         vueAvenir
-      ) : modeKiosque === "liste" ? (
+      ) : (
         <div className="cmd-kiosk-liste-wrap">
           <div className="cmd-kiosk-liste">
             {aAfficherListe.length === 0 ? (
               <p className="cmd-kiosk-vide">{t(recherche.trim() ? "kq.c.aucunePourRecherche" : "kq.c.aucune")}</p>
             ) : (
-              aAfficherListe.map((c) => renderCarte(c, COLONNES.find((col) => col.id === etapeCommande(c)) || COLONNES[1], true))
+              aAfficherListe.map(renderCarte)
             )}
           </div>
         </div>
-      ) : (
-      <div className={`cmd-kiosk-cols${modeWix ? ` cmd-kiosk-cols-${colonnesAffichees.length}` : ""}`}>
-        {colonnesAffichees.map((col) => {
-          const liste = visibles
-            .filter((c) => (col.id === "terminee" ? terminesAffichees(c) : idColonne(c) === col.id))
-            .sort(parHeure);
-          return (
-            <section className="cmd-kiosk-col" key={col.id}>
-              <div className="cmd-kiosk-col-head" style={{ borderColor: col.couleur }}>
-                <span>{t(`kq.c.col.${!modeWix && col.id === "traitee" && !traiterAuto ? "acceptee" : col.id}`)}</span>
-                <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  {col.id === "terminee" && liste.length > 0 && (
-                    <button className="admin-icon-btn" onClick={() => viderTerminees(liste)}>
-                      {t("kq.c.vider")}
-                    </button>
-                  )}
-                  <span className="cmd-kiosk-count">{liste.length}</span>
-                </span>
-              </div>
-
-              <div className="cmd-kiosk-col-liste">
-              {liste.length === 0 && <p className="cmd-kiosk-vide">{t("kq.c.aucuneCol")}</p>}
-
-              {liste.map((c) => renderCarte(c, col))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
       )}
 
       {restants && (
