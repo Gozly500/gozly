@@ -5141,3 +5141,15 @@ button.cmd-reglages-option.choisi{background:rgba(255,255,255,0.14);}
 .produit-photo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .produit-photo img{width:84px;height:84px;border-radius:14px;object-fit:cover;}
 .produit-photo label.admin-icon-btn{cursor:pointer;margin:0;}
+
+/* S'abonner : tableau comparatif des forfaits */
+.compare-boite{overflow-x:auto;border-radius:22px;border:1px solid rgba(var(--w),0.14);background:rgba(var(--w),0.05);}
+.compare{width:100%;min-width:620px;border-collapse:collapse;text-align:center;color:var(--fg);}
+.compare th,.compare td{padding:15px 14px;border-bottom:1px solid rgba(var(--w),0.12);}
+.compare thead th{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:600;}
+.compare tbody th{text-align:left;font-weight:600;font-size:14.5px;color:var(--text-dim);}
+.compare .vedette{background:rgba(122,63,224,0.18);}
+.compare tfoot td{border-bottom:0;padding:18px 12px;}
+.compare tfoot .price-btn{width:100%;margin:0;}
+.compare-oui{width:22px;height:22px;color:#4fd8a0;}
+.compare-non{opacity:.45;}

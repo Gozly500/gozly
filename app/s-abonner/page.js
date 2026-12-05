@@ -4,7 +4,7 @@ import Nav from "@/components/Nav";
 import BoutonForfait from "@/components/BoutonForfait";
 import Footer from "@/components/Footer";
 import TiltCard from "@/components/TiltCard";
-import { IconPlanning, IconHoraire, IconInventaire, IconVentes, IconTemperature } from "@/components/icons/GozlyIcons";
+import { IconCrochet } from "@/components/icons/Pictogrammes";
 import { getT } from "@/lib/i18n/siteServer";
 
 export function generateMetadata() {
@@ -13,6 +13,20 @@ export function generateMetadata() {
 
 export default function SubscribePage() {
   const { t } = getT();
+  const sansMois = (cle) => t(cle).replace(/^(ou|or) /, "");
+  // [ligne, valeurs Opale / Onyx / Crystal] : true = inclus, false = non inclus.
+  const lignes = [
+    ["mensuel", [t("plan.opale.prix"), t("plan.onyx.prix"), t("plan.crystal.prix")]],
+    ["annuel", [sansMois("plan.annuel.opale"), sansMois("plan.annuel.onyx"), sansMois("plan.annuel.crystal")]],
+    ["modules", ["3", "5", t("abonner.compare.illimite")]],
+    ["entreprises", ["1", "3", "5"]],
+    ["employes", ["15", "30", t("abonner.compare.illimite")]],
+    ["support", [t("abonner.compare.standard"), t("abonner.compare.prioritaire"), t("abonner.compare.prioritaire")]],
+    ["maj", [t("abonner.compare.essentielles"), t("abonner.compare.avancees"), t("abonner.compare.avancees")]],
+    ["developpeur", [false, true, true]],
+    ["pdv", [false, false, true]],
+    ["surmesure", [false, false, true]],
+  ];
   return (
     <div className="page page-default">
       <Loader />
@@ -93,49 +107,46 @@ export default function SubscribePage() {
         </div>
       </section>
 
-      <section id="modules">
+      <section id="comparatif">
         <div className="wrap">
           <div className="sec-head rv">
-            <div className="eyebrow">{t("abonner.modules.eyebrow")}</div>
-            <h2>{t("abonner.modules.titre")}</h2>
-            <p>{t("abonner.modules.sous")}</p>
+            <h2>{t("abonner.compare.titre")}</h2>
           </div>
-          <div className="modules-stack">
-            <div className="module-row rv">
-              <div className="badge b-3"><IconPlanning className="badge-icone" /></div>
-              <div className="module-row-text">
-                <h3>{t("abonner.taches.titre")}</h3>
-                <p>{t("abonner.taches.texte")}</p>
-              </div>
-            </div>
-            <div className="module-row rv">
-              <div className="badge b-4"><IconHoraire className="badge-icone" /></div>
-              <div className="module-row-text">
-                <h3>{t("abonner.horaire.titre")}</h3>
-                <p>{t("abonner.horaire.texte")}</p>
-              </div>
-            </div>
-            <div className="module-row rv">
-              <div className="badge b-5"><IconInventaire className="badge-icone" /></div>
-              <div className="module-row-text">
-                <h3>{t("abonner.inventaire.titre")}</h3>
-                <p>{t("abonner.inventaire.texte")}</p>
-              </div>
-            </div>
-            <div className="module-row rv">
-              <div className="badge b-6"><IconVentes className="badge-icone" /></div>
-              <div className="module-row-text">
-                <h3>{t("abonner.ventes.titre")}</h3>
-                <p>{t("abonner.ventes.texte")}</p>
-              </div>
-            </div>
-            <div className="module-row rv">
-              <div className="badge b-7"><IconTemperature className="badge-icone" /></div>
-              <div className="module-row-text">
-                <h3>{t("abonner.temperature.titre")}</h3>
-                <p>{t("abonner.temperature.texte")}</p>
-              </div>
-            </div>
+          <div className="compare-boite rv">
+            <table className="compare">
+              <thead>
+                <tr>
+                  <th aria-hidden="true"></th>
+                  <th scope="col">Opale</th>
+                  <th scope="col" className="vedette">Onyx</th>
+                  <th scope="col">Crystal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lignes.map(([cle, valeurs]) => (
+                  <tr key={cle}>
+                    <th scope="row">{t(`abonner.compare.${cle}`)}</th>
+                    {valeurs.map((v, i) => (
+                      <td key={i} className={i === 1 ? "vedette" : undefined}>
+                        {v === true ? <IconCrochet className="gozly-icon compare-oui" aria-label={t("abonner.compare.oui")} /> : v === false ? <span className="compare-non" aria-label={t("abonner.compare.non")}>—</span> : v}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td></td>
+                  {[["opale", "Opale"], ["onyx", "Onyx"], ["crystal", "Crystal"]].map(([id, nom]) => (
+                    <td key={id} className={id === "onyx" ? "vedette" : undefined}>
+                      <BoutonForfait forfait={id} nom={nom} className="price-btn">
+                        {t("plan.choisir")}
+                      </BoutonForfait>
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            </table>
           </div>
         </div>
       </section>
